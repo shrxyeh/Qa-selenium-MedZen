@@ -82,16 +82,15 @@ class DashboardPage(BasePage):
         """
         Wait until the dashboard is fully loaded.
 
-        Strategy (confirmed from live app):
-        1. Wait for URL to contain '/dashboard'
+        Strategy:
+        1. Wait for URL to leave all login pages
         2. Wait for spinner to disappear
-        3. Verify motto element is present (soft check)
+        3. Wait for tab buttons to appear in DOM (present for all roles)
+        4. For admin-dashboard: also wait for New Ticket button to be visible
         """
         from selenium.webdriver.support.ui import WebDriverWait
         logger.info("Waiting for dashboard to load ...")
 
-        # Wait for navigation away from all known login pages
-        # Standard post-login URL is /dashboard; admin may differ
         _LOGIN_PATHS = ("/email-input", "/password-input", "/admin-password")
         WebDriverWait(self.driver, timeout).until(
             lambda d: not any(p in d.current_url for p in _LOGIN_PATHS),
@@ -99,11 +98,20 @@ class DashboardPage(BasePage):
         )
         self.wait_for_spinner_gone(timeout=10)
 
-        # Soft element check (don't raise; URL check is sufficient)
+        # Wait for tab bar — present on every dashboard for every role.
+        # Uses wait_for_presence (not visibility) to avoid the hidden-duplicate issue.
         try:
-            self.wait_for_visible(self.HEADER_MOTTO, timeout=10)
+            self.wait_for_presence(self.TAB_ITEMS, timeout=20)
         except Exception:
-            logger.warning("Dashboard motto not found via element check — URL check passed, continuing.")
+            logger.warning("Dashboard tab items not found within 20s — URL check passed, continuing.")
+
+        # Admin dashboard renders extra components; wait until New Ticket button
+        # is visible before returning so callers can assert on it immediately.
+        if "admin-dashboard" in self.driver.current_url:
+            try:
+                self.wait_for_visible(self.NEW_TICKET_BUTTON, timeout=25)
+            except Exception:
+                logger.warning("Admin New Ticket button not visible within 25s — continuing.")
 
         logger.info("Dashboard loaded. URL: %s", self.get_current_url())
         return self
@@ -112,10 +120,10 @@ class DashboardPage(BasePage):
         return self.get_text(self.HEADER_MOTTO)
 
     def has_new_ticket_button(self) -> bool:
-        return self.is_visible(self.NEW_TICKET_BUTTON)
+        return self.is_visible(self.NEW_TICKET_BUTTON, timeout=10)
 
     def has_export_button(self) -> bool:
-        return self.is_visible(self.EXPORT_BUTTON)
+        return self.is_visible(self.EXPORT_BUTTON, timeout=10)
 
     def get_visible_tabs(self) -> List[str]:
         """Return list of visible tab label strings.
