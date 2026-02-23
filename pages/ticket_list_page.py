@@ -11,6 +11,8 @@ import logging
 from typing import List, Optional
 
 from selenium.webdriver.common.by import By
+from selenium.webdriver import ActionChains
+from selenium.common.exceptions import TimeoutException
 
 from pages.base_page import BasePage
 
@@ -178,15 +180,41 @@ class TicketListPage(BasePage):
         return self.is_visible(self.THREE_DOT_BUTTON, timeout=3)
 
     def open_three_dot_menu_on_card(self, title: str) -> "TicketListPage":
-        """Click the three-dot button on the card that contains the given title."""
+        """Click the three-dot (⋮) button on the card that contains the given title.
+
+        The button uses Tailwind hover:bg-gray-200 — it is always in the DOM but
+        may only become truly interactive after a hover event. In headless CI,
+        wait_for_clickable() reliably times out. Strategy:
+          1. Hover over the card via ActionChains to trigger hover state.
+          2. Use JS click to bypass pointer-events/opacity restrictions.
+        """
         logger.info("Opening three-dot menu on card: %s", title)
-        locator = (
+        card_locator = (
+            By.XPATH,
+            f"//*[contains(@class,'rounded-2xl')][.//h3[contains(text(),'{title}')]]",
+        )
+        button_locator = (
             By.XPATH,
             f"//*[contains(@class,'rounded-2xl')][.//h3[contains(text(),'{title}')]]"
             f"//button[contains(@class,'p-1') and contains(@class,'rounded-full')]",
         )
-        self.click(locator)
-        return self
+        # Hover over the card to trigger any hover-dependent visibility
+        self.wait_for_presence(card_locator, timeout=10)
+        cards = self.driver.find_elements(*card_locator)
+        if cards:
+            ActionChains(self.driver).move_to_element(cards[0]).perform()
+
+        # JS click bypasses pointer-events:none / opacity restrictions on hover-only buttons
+        self.wait_for_presence(button_locator, timeout=5)
+        for btn in self.driver.find_elements(*button_locator):
+            self.driver.execute_script("arguments[0].scrollIntoView(true);", btn)
+            self.driver.execute_script("arguments[0].click();", btn)
+            logger.debug("Three-dot menu opened via JS click")
+            return self
+
+        raise TimeoutException(
+            f"Three-dot button not found in DOM for ticket '{title}'"
+        )
 
     def open_three_dot_menu_on_first_card(self) -> "TicketListPage":
         """Click the three-dot button on the first visible ticket card."""

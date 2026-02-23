@@ -27,6 +27,7 @@ import logging
 import os
 
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
 
 from pages.base_page import BasePage
 
@@ -206,6 +207,23 @@ class TicketCreatePage(BasePage):
         Does NOT click 'Create Ticket' — call submit() separately.
         """
         logger.info("Filling Step 3: priority='%s' (empty = keep default P1-Critical)", priority)
+
+        # Wait for the auto-generated ticket number to be populated by the backend.
+        # Clicking 'Create Ticket' before the backend assigns a ticket number causes
+        # a validation error and keeps the URL on /create-ticket.
+        try:
+            WebDriverWait(self.driver, 20).until(
+                lambda d: any(
+                    e.is_displayed() and (e.get_attribute("value") or "").strip()
+                    for e in d.find_elements(*self.TICKET_NUMBER_INPUT)
+                )
+            )
+            logger.debug("Step 3 ready: ticket number field is populated.")
+        except Exception:
+            logger.warning(
+                "Ticket number not auto-populated within 20s — submitting anyway."
+            )
+
         if priority and self.is_visible(self.PRIORITY_DROPDOWN, timeout=5):
             self.click(self.PRIORITY_DROPDOWN)
             self.click_option_by_text(priority)

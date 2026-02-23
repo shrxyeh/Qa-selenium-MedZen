@@ -201,14 +201,21 @@ def test_admin_can_delete_ticket(login_as, browser):
     create_page.fill_step2()
     create_page.fill_step3()
     create_page.submit()
-    create_page.wait_for_success(timeout=15)
+    success = create_page.wait_for_success(timeout=30)
+    assert success, (
+        f"Ticket creation for admin-delete test did not complete: "
+        f"URL '{browser.current_url}' did not navigate to /dashboard within 30s"
+    )
 
     # Step 2 — Admin logs in (login_as navigates to /email-input first)
     login_as("admin")
 
-    # Step 3 — Admin deletes the ticket
+    # Step 3 — Wait for ticket to appear in admin's list, then delete
     ticket_list = TicketListPage(browser)
     ticket_list.click_tab("All")
+    assert ticket_list.wait_for_ticket_in_list(ticket_name, timeout=20), (
+        f"Admin cannot find ticket '{ticket_name}' in the list to delete."
+    )
     ticket_list.delete_ticket_by_title(ticket_name)
 
     # Verify ticket is gone
