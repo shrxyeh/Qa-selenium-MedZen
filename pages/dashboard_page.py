@@ -43,18 +43,21 @@ class DashboardPage(BasePage):
         "//*[normalize-space()='Admin' and not(self::button)]",
     )
 
-    # "+ New Ticket" button (client & admin only)
-    # Matches button OR anchor tag — frontend may render this as either element type.
+    # Create-ticket FAB — bottom-right blue "+" floating action button (client & admin).
+    # The UI uses a fixed-position circular FAB with a "+" icon rather than a labelled button.
+    # Locator matches: Tailwind `fixed` FAB | legacy "New Ticket" text button (fallback).
     NEW_TICKET_BUTTON = (
         By.XPATH,
-        "//*[(self::button or self::a or @role='button') and contains(normalize-space(), 'New Ticket')]",
+        "//button[contains(@class,'fixed') or contains(normalize-space(),'New Ticket')]",
     )
 
-    # Export button (employee & admin only)
-    # Same resilience — matches button or anchor tag.
+    # Export button (employee & admin only).
+    # Broadened to match button, anchor, or span — and uses contains() so "Export CSV"
+    # or similar labels also match.
     EXPORT_BUTTON = (
         By.XPATH,
-        "//*[(self::button or self::a or @role='button') and normalize-space()='Export']",
+        "//*[(self::button or self::a or self::span or @role='button') and "
+        "contains(normalize-space(),'Export')]",
     )
 
     # Tab items — identified by known tab label texts (confirmed from live app)
