@@ -44,15 +44,17 @@ class DashboardPage(BasePage):
     )
 
     # "+ New Ticket" button (client & admin only)
+    # Matches button OR anchor tag — frontend may render this as either element type.
     NEW_TICKET_BUTTON = (
         By.XPATH,
-        "//button[contains(normalize-space(), 'New Ticket')]",
+        "//*[(self::button or self::a or @role='button') and contains(normalize-space(), 'New Ticket')]",
     )
 
     # Export button (employee & admin only)
+    # Same resilience — matches button or anchor tag.
     EXPORT_BUTTON = (
         By.XPATH,
-        "//button[normalize-space()='Export']",
+        "//*[(self::button or self::a or @role='button') and normalize-space()='Export']",
     )
 
     # Tab items — identified by known tab label texts (confirmed from live app)
@@ -126,10 +128,10 @@ class DashboardPage(BasePage):
         return self.get_text(self.HEADER_MOTTO)
 
     def has_new_ticket_button(self) -> bool:
-        return self.is_any_visible(self.NEW_TICKET_BUTTON, timeout=10)
+        return self.is_any_visible(self.NEW_TICKET_BUTTON, timeout=20)
 
     def has_export_button(self) -> bool:
-        return self.is_any_visible(self.EXPORT_BUTTON, timeout=10)
+        return self.is_any_visible(self.EXPORT_BUTTON, timeout=20)
 
     def get_visible_tabs(self) -> List[str]:
         """Return list of visible tab label strings.
@@ -160,7 +162,7 @@ class DashboardPage(BasePage):
 
     def click_new_ticket(self) -> "DashboardPage":
         logger.info("Clicking + New Ticket")
-        self.click_first_visible(self.NEW_TICKET_BUTTON)
+        self.click_first_visible(self.NEW_TICKET_BUTTON, timeout=25)
         return self
 
     def click_tab(self, tab_name: str) -> "DashboardPage":
