@@ -68,7 +68,7 @@ The app uses a **two-step login**:
 1. Enter email on `/email-input` → click **Get OTP**
 2. Enter password on the next page → submit
 
-> OTP is only sent at first-time registration. Once a password is set and the account is admin-approved, login uses email + password only.
+> OTP is only sent at first-time registration. Once a password is set and the account is admin-approved, login uses email + password.
 
 ---
 
