@@ -19,7 +19,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
           cache: pip
 
       - name: Install Google Chrome
@@ -31,7 +31,6 @@ jobs:
           sudo apt-get install -y google-chrome-stable
 
       - name: Install Python dependencies
-        working-directory: automation
         run: pip install -r requirements.txt
 
       - name: Install Allure CLI
@@ -41,7 +40,6 @@ jobs:
           sudo ln -s /opt/allure-2.27.0/bin/allure /usr/local/bin/allure
 
       - name: Run smoke tests
-        working-directory: automation
         env:
           BASE_URL: ${{ secrets.BASE_URL }}
           BROWSER: chrome
@@ -66,12 +64,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: allure-results-smoke-${{ github.run_number }}
-          path: automation/reports/allure-results/
+          path: reports/allure-results/
           retention-days: 14
 
       - name: Generate Allure HTML report
         if: always()
-        working-directory: automation
         run: allure generate reports/allure-results -o reports/allure-html --clean
 
       - name: Upload Allure HTML report
@@ -79,5 +76,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: allure-html-smoke-${{ github.run_number }}
-          path: automation/reports/allure-html/
+          path: reports/allure-html/
           retention-days: 14
