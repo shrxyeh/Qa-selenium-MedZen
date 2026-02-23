@@ -29,6 +29,10 @@ jobs:
             | sudo tee /etc/apt/sources.list.d/google-chrome.list
           sudo apt-get update -q
           sudo apt-get install -y google-chrome-stable
+          # Remove the pre-installed system chromedriver (version mismatch with Chrome stable).
+          # Selenium 4's built-in Manager will auto-download the correct chromedriver version.
+          sudo rm -f /usr/bin/chromedriver
+          sudo apt-get remove -y chromium-driver 2>/dev/null || true
 
       - name: Install Python dependencies
         run: pip install -r requirements.txt

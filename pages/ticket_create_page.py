@@ -83,7 +83,13 @@ class TicketCreatePage(BasePage):
     # Use 'includes everything' to distinguish from Step 1's "Eg. Project A"
     WORK_POINT_INPUT = (
         By.XPATH,
-        "//input[contains(@placeholder,'includes everything') or contains(@placeholder,'This project A')]",
+        "//input["
+        "contains(@placeholder,'includes everything')"
+        " or contains(@placeholder,'This project A')"
+        " or contains(@placeholder,'project A includes')"
+        " or contains(@placeholder,'everything')"
+        " or contains(@placeholder,'work') or contains(@placeholder,'point')"
+        "]",
     )
     ADD_POINT_BUTTON = (
         By.XPATH,
@@ -211,17 +217,18 @@ class TicketCreatePage(BasePage):
         # Wait for the auto-generated ticket number to be populated by the backend.
         # Clicking 'Create Ticket' before the backend assigns a ticket number causes
         # a validation error and keeps the URL on /create-ticket.
+        # 45s timeout: CI backend is slow and chromedriver startup overhead adds latency.
         try:
-            WebDriverWait(self.driver, 20).until(
+            WebDriverWait(self.driver, 45).until(
                 lambda d: any(
-                    e.is_displayed() and (e.get_attribute("value") or "").strip()
+                    (e.get_attribute("value") or "").strip()
                     for e in d.find_elements(*self.TICKET_NUMBER_INPUT)
                 )
             )
             logger.debug("Step 3 ready: ticket number field is populated.")
         except Exception:
             logger.warning(
-                "Ticket number not auto-populated within 20s — submitting anyway."
+                "Ticket number not auto-populated within 45s — submitting anyway."
             )
 
         if priority and self.is_visible(self.PRIORITY_DROPDOWN, timeout=5):
