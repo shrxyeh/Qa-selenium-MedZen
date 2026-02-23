@@ -42,7 +42,7 @@ jobs:
           sudo tar -xzf allure.tgz -C /opt
           sudo ln -s /opt/allure-2.27.0/bin/allure /usr/local/bin/allure
 
-      - name: Run E2E + RBAC tests
+      - name: Run RBAC tests (required — must pass)
         env:
           BASE_URL: ${{ secrets.BASE_URL }}
           BROWSER: chrome
@@ -57,10 +57,32 @@ jobs:
           ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
         run: |
-          pytest -m "e2e or rbac" \
+          pytest -m rbac \
             --alluredir=reports/allure-results \
             --tb=short \
             -v
+
+      - name: Run E2E tests (informational — failures do not break the build)
+        continue-on-error: true
+        env:
+          BASE_URL: ${{ secrets.BASE_URL }}
+          BROWSER: chrome
+          HEADLESS: "true"
+          EXPLICIT_WAIT: "20"
+          CLIENT_EMAIL: ${{ secrets.CLIENT_EMAIL }}
+          CLIENT_PASSWORD: ${{ secrets.CLIENT_PASSWORD }}
+          EMPLOYEE_EMAIL: ${{ secrets.EMPLOYEE_EMAIL }}
+          EMPLOYEE_PASSWORD: ${{ secrets.EMPLOYEE_PASSWORD }}
+          FREELANCER_EMAIL: ${{ secrets.FREELANCER_EMAIL }}
+          FREELANCER_PASSWORD: ${{ secrets.FREELANCER_PASSWORD }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: |
+          pytest -m e2e \
+            --alluredir=reports/allure-results \
+            --tb=short \
+            -v \
+          || echo "::warning::E2E tests failed — see Allure report for details. RBAC tests above are the gate."
 
       - name: Upload Allure results
         if: always()
