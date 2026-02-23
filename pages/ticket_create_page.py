@@ -112,8 +112,14 @@ class TicketCreatePage(BasePage):
     # ── Actions ───────────────────────────────────────────────────────────────
 
     def wait_for_modal(self) -> "TicketCreatePage":
-        logger.info("Waiting for Create New Ticket modal ...")
-        self.wait_for_visible(self.MODAL, timeout=15)
+        logger.info("Waiting for Create New Ticket page to load ...")
+        # Primary signal: wait for Step 1 project name input to be visible.
+        # More specific than the broad 'max-w-4xl' container (a Tailwind width class
+        # shared by many elements) and confirms Step 1 is actually interactive.
+        # Uses is_any_visible() to handle React's hidden-DOM-duplicate pattern.
+        if not self.is_any_visible(self.PROJECT_NAME_INPUT, timeout=30):
+            # Fallback: outer container — raises TimeoutException with a message if absent
+            self.wait_for_visible(self.MODAL, timeout=10)
         return self
 
     def fill_step1(
@@ -158,7 +164,9 @@ class TicketCreatePage(BasePage):
 
     def click_next(self) -> "TicketCreatePage":
         logger.info("Clicking Next")
-        self.click(self.NEXT_BUTTON)
+        # Use click_first_visible() to handle React's hidden-DOM-duplicate pattern
+        # (hidden "Next" button may appear first in DOM order).
+        self.click_first_visible(self.NEXT_BUTTON, timeout=20)
         return self
 
     def fill_step2(self, work_point: str = "Automate ticket creation flow.") -> "TicketCreatePage":
@@ -197,7 +205,7 @@ class TicketCreatePage(BasePage):
 
     def submit(self) -> "TicketCreatePage":
         logger.info("Submitting ticket creation form")
-        self.click(self.SUBMIT_BUTTON)
+        self.click_first_visible(self.SUBMIT_BUTTON, timeout=20)
         return self
 
     def wait_for_success(self, timeout: int = 15) -> bool:
