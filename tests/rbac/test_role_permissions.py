@@ -1,0 +1,221 @@
+"""
+RBAC Tests — Role-Based Access Control
+
+10 tests asserting that each role sees exactly the right UI elements
+and is blocked from elements reserved for other roles.
+
+Markers: rbac
+
+RBAC Matrix (confirmed from screenshots + live DOM):
+┌────────────┬──────────────┬──────────┬────────────┬─────────────────────────┐
+│ Feature    │ Client       │ Employee │ Freelancer │ Admin                   │
+├────────────┼──────────────┼──────────┼────────────┼─────────────────────────┤
+│ New Ticket │ ✅           │ ❌       │ ❌         │ ✅                      │
+│ Export     │ ❌           │ ✅       │ ❌         │ ✅                      │
+│ Tabs       │ All tickets  │ All /    │ All /      │ All / On going / Closed │
+│            │ (1 tab only) │ On going │ On going   │                         │
+│            │              │ Closed / │ Closed     │                         │
+│            │              │ Assigned │            │                         │
+│ Admin label│ ❌           │ ❌       │ ❌         │ ✅                      │
+│ Delete     │ ❌           │ ❌       │ ❌         │ ✅ (three-dot menu)     │
+└────────────┴──────────────┴──────────┴────────────┴─────────────────────────┘
+"""
+
+import allure
+import pytest
+
+from pages.dashboard_page import DashboardPage
+from pages.ticket_list_page import TicketListPage
+from pages.ticket_create_page import TicketCreatePage
+from utils.data_gen import unique_project_name, random_description
+
+
+@allure.feature("RBAC")
+@allure.story("Client Permissions")
+@allure.severity(allure.severity_level.CRITICAL)
+@pytest.mark.rbac
+def test_client_has_new_ticket_button(login_as, browser):
+    """Client dashboard shows the '+ New Ticket' button."""
+    login_as("client")
+    dashboard = DashboardPage(browser)
+
+    assert dashboard.has_new_ticket_button(), (
+        "Client should have '+ New Ticket' button but it was not found"
+    )
+
+
+@allure.feature("RBAC")
+@allure.story("Client Permissions")
+@allure.severity(allure.severity_level.NORMAL)
+@pytest.mark.rbac
+def test_client_has_no_export_button(login_as, browser):
+    """Client dashboard does NOT show the Export button."""
+    login_as("client")
+    dashboard = DashboardPage(browser)
+
+    assert not dashboard.has_export_button(), (
+        "Client should NOT have an 'Export' button but one was found"
+    )
+
+
+@allure.feature("RBAC")
+@allure.story("Employee Permissions")
+@allure.severity(allure.severity_level.CRITICAL)
+@pytest.mark.rbac
+def test_employee_has_export_no_new_ticket(login_as, browser):
+    """Employee dashboard has Export button but NOT '+ New Ticket'."""
+    login_as("employee")
+    dashboard = DashboardPage(browser)
+
+    assert dashboard.has_export_button(), (
+        "Employee should have 'Export' button but it was not found"
+    )
+    assert not dashboard.has_new_ticket_button(), (
+        "Employee should NOT have '+ New Ticket' button but one was found"
+    )
+
+
+@allure.feature("RBAC")
+@allure.story("Employee Permissions")
+@allure.severity(allure.severity_level.NORMAL)
+@pytest.mark.rbac
+def test_employee_has_assigned_tickets_tab(login_as, browser):
+    """Employee tab list includes 'Assigned Tickets'."""
+    login_as("employee")
+    dashboard = DashboardPage(browser)
+    tabs = dashboard.get_visible_tabs()
+
+    assert any("Assigned" in t for t in tabs), (
+        f"Employee should see 'Assigned Tickets' tab. Tabs found: {tabs}"
+    )
+
+
+@allure.feature("RBAC")
+@allure.story("Freelancer Permissions")
+@allure.severity(allure.severity_level.CRITICAL)
+@pytest.mark.rbac
+def test_freelancer_has_no_export_no_new_ticket(login_as, browser):
+    """Freelancer has neither Export nor '+ New Ticket'."""
+    login_as("freelancer")
+    dashboard = DashboardPage(browser)
+
+    assert not dashboard.has_export_button(), (
+        "Freelancer should NOT have 'Export' button but one was found"
+    )
+    assert not dashboard.has_new_ticket_button(), (
+        "Freelancer should NOT have '+ New Ticket' button but one was found"
+    )
+
+
+@allure.feature("RBAC")
+@allure.story("Freelancer Permissions")
+@allure.severity(allure.severity_level.NORMAL)
+@pytest.mark.rbac
+def test_freelancer_has_no_assigned_tickets_tab(login_as, browser):
+    """Freelancer tab list does NOT include 'Assigned Tickets'."""
+    login_as("freelancer")
+    dashboard = DashboardPage(browser)
+    tabs = dashboard.get_visible_tabs()
+
+    assert not any("Assigned" in t for t in tabs), (
+        f"Freelancer should NOT see 'Assigned Tickets' tab. Tabs found: {tabs}"
+    )
+
+
+@allure.feature("RBAC")
+@allure.story("Admin Permissions")
+@allure.severity(allure.severity_level.CRITICAL)
+@pytest.mark.rbac
+def test_admin_has_admin_label_in_header(login_as, browser):
+    """Admin dashboard shows 'Admin' role label in the header."""
+    login_as("admin")
+    dashboard = DashboardPage(browser)
+
+    assert dashboard.is_visible(dashboard.ADMIN_LABEL), (
+        "Admin should see 'Admin' label in dashboard header but it was not found"
+    )
+
+
+@allure.feature("RBAC")
+@allure.story("Admin Permissions")
+@allure.severity(allure.severity_level.CRITICAL)
+@pytest.mark.rbac
+def test_admin_has_new_ticket_and_export(login_as, browser):
+    """Admin dashboard has both '+ New Ticket' and Export buttons."""
+    login_as("admin")
+    dashboard = DashboardPage(browser)
+
+    assert dashboard.has_new_ticket_button(), (
+        "Admin should have '+ New Ticket' button but it was not found"
+    )
+    assert dashboard.has_export_button(), (
+        "Admin should have 'Export' button but it was not found"
+    )
+
+
+@allure.feature("RBAC")
+@allure.story("Admin Permissions")
+@allure.severity(allure.severity_level.CRITICAL)
+@pytest.mark.rbac
+def test_admin_can_delete_ticket(login_as, browser):
+    """Admin can delete a ticket via the three-dot menu.
+
+    Flow:
+      1. Client creates a ticket (confirmed working flow).
+      2. login_as('admin') re-navigates to /email-input and logs in as admin.
+      3. Admin deletes the ticket and asserts it's gone.
+    """
+    import os
+
+    # Step 1 — Client creates a ticket
+    ticket_name = unique_project_name("RBAC_AdminDelete")
+    login_as("client")
+    dashboard = DashboardPage(browser)
+    dashboard.click_new_ticket()
+    create_page = TicketCreatePage(browser)
+    create_page.wait_for_modal()
+    create_page.fill_step1(
+        project_name=ticket_name,
+        description=random_description(),
+        project_type="General",
+    )
+    create_page.click_next()
+    create_page.fill_step2()
+    create_page.fill_step3()
+    create_page.submit()
+    create_page.wait_for_success(timeout=15)
+
+    # Step 2 — Admin logs in (login_as navigates to /email-input first)
+    login_as("admin")
+
+    # Step 3 — Admin deletes the ticket
+    ticket_list = TicketListPage(browser)
+    ticket_list.click_tab("All")
+    ticket_list.delete_ticket_by_title(ticket_name)
+
+    # Verify ticket is gone
+    titles_after = ticket_list.get_ticket_titles()
+    assert not any(ticket_name in t for t in titles_after), (
+        f"Ticket '{ticket_name}' should have been deleted but still appears. "
+        f"Titles after delete: {titles_after}"
+    )
+
+
+@allure.feature("RBAC")
+@allure.story("Client Permissions")
+@allure.severity(allure.severity_level.NORMAL)
+@pytest.mark.rbac
+def test_client_has_no_delete_option(login_as, browser):
+    """Client does not see the Delete option — no three-dot menu on ticket cards."""
+    login_as("client")
+    ticket_list = TicketListPage(browser)
+
+    # If three-dot button is absent entirely, test passes immediately
+    if not ticket_list.has_three_dot_menu_button():
+        return  # no menu = no delete access
+
+    # If button exists, open the first one and verify Delete is NOT present
+    ticket_list.open_three_dot_menu_on_first_card()
+    assert not ticket_list.is_delete_option_visible(), (
+        "Client should NOT have a Delete option in the ticket menu but one was found"
+    )

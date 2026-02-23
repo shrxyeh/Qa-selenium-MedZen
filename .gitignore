@@ -1,0 +1,30 @@
+# Environment (never commit credentials)
+.env
+
+# Pytest cache
+.pytest_cache/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Allure results (generated at runtime)
+reports/allure-results/
+reports/allure-html/
+
+# Python virtual environments
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

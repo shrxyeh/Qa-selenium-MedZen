@@ -1,0 +1,86 @@
+name: Nightly Full Suite
+
+on:
+  schedule:
+    - cron: "0 2 * * *"   # 02:00 UTC every day
+  workflow_dispatch:        # Allow manual trigger
+
+jobs:
+  e2e-rbac:
+    name: E2E + RBAC — Chrome Headless
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install Google Chrome
+        run: |
+          wget -q -O - https://dl.google.com/linux/linux_signing_key.pub | sudo apt-key add -
+          echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" \
+            | sudo tee /etc/apt/sources.list.d/google-chrome.list
+          sudo apt-get update -q
+          sudo apt-get install -y google-chrome-stable
+
+      - name: Install Python dependencies
+        working-directory: automation
+        run: pip install -r requirements.txt
+
+      - name: Install Allure CLI
+        run: |
+          wget -qO allure.tgz https://github.com/allure-framework/allure2/releases/download/2.27.0/allure-2.27.0.tgz
+          sudo tar -xzf allure.tgz -C /opt
+          sudo ln -s /opt/allure-2.27.0/bin/allure /usr/local/bin/allure
+
+      - name: Run E2E + RBAC tests
+        working-directory: automation
+        env:
+          BASE_URL: ${{ secrets.BASE_URL }}
+          BROWSER: chrome
+          HEADLESS: "true"
+          EXPLICIT_WAIT: "20"
+          CLIENT_EMAIL: ${{ secrets.CLIENT_EMAIL }}
+          CLIENT_PASSWORD: ${{ secrets.CLIENT_PASSWORD }}
+          EMPLOYEE_EMAIL: ${{ secrets.EMPLOYEE_EMAIL }}
+          EMPLOYEE_PASSWORD: ${{ secrets.EMPLOYEE_PASSWORD }}
+          FREELANCER_EMAIL: ${{ secrets.FREELANCER_EMAIL }}
+          FREELANCER_PASSWORD: ${{ secrets.FREELANCER_PASSWORD }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: |
+          pytest -m "e2e or rbac" \
+            --alluredir=reports/allure-results \
+            --tb=short \
+            -v
+
+      - name: Upload Allure results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-nightly-${{ github.run_number }}
+          path: automation/reports/allure-results/
+          retention-days: 30
+
+      - name: Generate Allure HTML report
+        if: always()
+        working-directory: automation
+        run: allure generate reports/allure-results -o reports/allure-html --clean
+
+      - name: Upload Allure HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-html-nightly-${{ github.run_number }}
+          path: automation/reports/allure-html/
+          retention-days: 30
+
+      - name: Notify on failure
+        if: failure()
+        run: echo "Nightly suite FAILED — check Allure report artifact above."

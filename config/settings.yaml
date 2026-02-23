@@ -1,0 +1,20 @@
+app:
+  base_url: "https://dev.medzeninnovations.in"
+  email_input_path: "/email-input"
+
+browser:
+  default: "chrome"
+  headless: false
+  window_size: "1920,1080"
+  implicit_wait: 0        # Always 0 — we use explicit waits only
+  explicit_wait: 15
+  page_load_timeout: 30
+
+timeouts:
+  short: 5
+  medium: 15
+  long: 30
+
+test_data:
+  upload_file: "tests/fixtures/test_upload.txt"
+  ticket_type_default: "General"

@@ -1,0 +1,17 @@
+# Core
+selenium>=4.20.0
+pytest>=8.1.0
+pytest-xdist>=3.5.0
+
+# Allure reporting
+allure-pytest>=2.13.5
+
+# Environment & config
+python-dotenv>=1.0.1
+PyYAML>=6.0.1
+
+# Test data generation
+Faker>=24.0.0
+
+# Optional HTML fallback reporter
+pytest-html>=4.1.1

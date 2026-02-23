@@ -1,0 +1,169 @@
+"""
+DashboardPage — post-login landing page (all roles).
+
+Each role sees a slightly different dashboard:
+- Client:     + New Ticket button | tab: "All tickets" only | no Export
+- Employee:   Export button | tabs: All / On going / Closed / Assigned Tickets | no New Ticket
+- Freelancer: tabs: All / On going / Closed | no New Ticket | no Export
+- Admin:      + New Ticket | Export | tabs: All / On going / Closed | "Admin" label in header
+
+This page object reads the dashboard state — assertions live in test files.
+"""
+
+import logging
+from typing import List
+
+from selenium.webdriver.common.by import By
+
+from pages.base_page import BasePage
+
+logger = logging.getLogger(__name__)
+
+
+class DashboardPage(BasePage):
+    # ── Known post-login URLs (confirmed from live app) ───────────────────────
+    # Non-admin roles: /dashboard
+    # Admin role:      /admin-dashboard
+    DASHBOARD_URL_FRAGMENT = "dashboard"   # present in both
+
+    # ── Locators ──────────────────────────────────────────────────────────────
+
+    # Header motto (visible for ALL roles after login)
+    # NOTE: text has a \n in the DOM ("Let's make today\nproductive!")
+    # Use contains(., ...) — matches descendant text nodes, handles multiline
+    HEADER_MOTTO = (
+        By.XPATH,
+        "//*[contains(., \"Let's make today\") and not(self::html) and not(self::body)]",
+    )
+
+    # Role-specific header elements
+    # "Admin" appears as a label above the motto in admin's header
+    ADMIN_LABEL = (
+        By.XPATH,
+        "//*[normalize-space()='Admin' and not(self::button)]",
+    )
+
+    # "+ New Ticket" button (client & admin only)
+    NEW_TICKET_BUTTON = (
+        By.XPATH,
+        "//button[contains(normalize-space(), 'New Ticket')]",
+    )
+
+    # Export button (employee & admin only)
+    EXPORT_BUTTON = (
+        By.XPATH,
+        "//button[normalize-space()='Export']",
+    )
+
+    # Tab items — identified by known tab label texts (confirmed from live app)
+    # These are the texts visible in the tab bar across all roles
+    TAB_ITEMS = (
+        By.XPATH,
+        "//*[normalize-space()='On going' or normalize-space()='Closed'"
+        " or normalize-space()='Assigned Tickets' or normalize-space()='All'"
+        " or normalize-space()='All tickets']",
+    )
+
+    # Ticket cards in the list
+    TICKET_CARDS = (
+        By.XPATH,
+        "//*[contains(@class,'ticket') or contains(@class,'card')]",
+    )
+
+    # Search input in header
+    SEARCH_INPUT = (
+        By.CSS_SELECTOR,
+        "input[placeholder*='Search'], input[placeholder*='search']",
+    )
+
+    # ── Actions & Reads ───────────────────────────────────────────────────────
+
+    def wait_for_dashboard(self, timeout: int = 30) -> "DashboardPage":
+        """
+        Wait until the dashboard is fully loaded.
+
+        Strategy (confirmed from live app):
+        1. Wait for URL to contain '/dashboard'
+        2. Wait for spinner to disappear
+        3. Verify motto element is present (soft check)
+        """
+        from selenium.webdriver.support.ui import WebDriverWait
+        logger.info("Waiting for dashboard to load ...")
+
+        # Wait for navigation away from all known login pages
+        # Standard post-login URL is /dashboard; admin may differ
+        _LOGIN_PATHS = ("/email-input", "/password-input", "/admin-password")
+        WebDriverWait(self.driver, timeout).until(
+            lambda d: not any(p in d.current_url for p in _LOGIN_PATHS),
+            message=f"Dashboard URL not reached within {timeout}s. Current: {self.driver.current_url}",
+        )
+        self.wait_for_spinner_gone(timeout=10)
+
+        # Soft element check (don't raise; URL check is sufficient)
+        try:
+            self.wait_for_visible(self.HEADER_MOTTO, timeout=10)
+        except Exception:
+            logger.warning("Dashboard motto not found via element check — URL check passed, continuing.")
+
+        logger.info("Dashboard loaded. URL: %s", self.get_current_url())
+        return self
+
+    def get_header_motto(self) -> str:
+        return self.get_text(self.HEADER_MOTTO)
+
+    def has_new_ticket_button(self) -> bool:
+        return self.is_visible(self.NEW_TICKET_BUTTON)
+
+    def has_export_button(self) -> bool:
+        return self.is_visible(self.EXPORT_BUTTON)
+
+    def get_visible_tabs(self) -> List[str]:
+        """Return list of visible tab label strings.
+
+        NOTE: The DOM may contain hidden duplicates of tab elements.
+        EC.visibility_of_all_elements_located fails when any match is hidden,
+        so we use presence_of_element_located (at least one exists) then filter
+        the full set by is_displayed().
+        """
+        self.wait_for_spinner_gone()
+        try:
+            # Wait until at least one tab element is present in DOM
+            self.wait_for_presence(self.TAB_ITEMS, timeout=10)
+            # Find all matches (includes hidden duplicates) and keep only visible ones
+            all_tabs = self.driver.find_elements(*self.TAB_ITEMS)
+            return [t.text.strip() for t in all_tabs if t.is_displayed() and t.text.strip()]
+        except Exception:
+            return []
+
+    def get_role_label(self) -> str:
+        """
+        Return the role label from the header.
+        Returns 'Admin' for admin users, empty string for others.
+        """
+        if self.is_visible(self.ADMIN_LABEL, timeout=3):
+            return self.get_text(self.ADMIN_LABEL)
+        return ""
+
+    def click_new_ticket(self) -> "DashboardPage":
+        logger.info("Clicking + New Ticket")
+        self.click(self.NEW_TICKET_BUTTON)
+        return self
+
+    def click_tab(self, tab_name: str) -> "DashboardPage":
+        """Click a tab by its visible text.
+
+        Tabs are plain <button> elements (class: 'px-4 py-1.5 rounded-full ...').
+        They do NOT use role='tab' or a class containing 'tab'.
+        """
+        logger.info("Clicking tab: %s", tab_name)
+        locator = (By.XPATH, f"//button[normalize-space()='{tab_name}']")
+        self.click(locator)
+        return self
+
+    def get_ticket_count(self) -> int:
+        """Return number of visible ticket cards."""
+        try:
+            cards = self.find_all(self.TICKET_CARDS, timeout=5)
+            return len(cards)
+        except Exception:
+            return 0
