@@ -113,18 +113,19 @@ def test_client_create_ticket(login_as, browser):
     create_page.fill_step3()
     create_page.submit()
 
-    # Verify success: either a toast or the ticket appears in the list
-    success = create_page.wait_for_success(timeout=10)
-    if not success:
-        # Fallback: check ticket list
-        ticket_list = TicketListPage(browser)
-        titles = ticket_list.get_ticket_titles()
-        assert any(_SHARED_TICKET_NAME in t for t in titles), (
-            f"Ticket '{_SHARED_TICKET_NAME}' not found in list after creation. "
-            f"Found titles: {titles}"
-        )
-    else:
-        assert success, "No success confirmation after ticket creation"
+    # Wait for redirect to dashboard — CI backend can be slow, allow 30s
+    success = create_page.wait_for_success(timeout=30)
+    assert success, (
+        f"Ticket creation did not complete: URL '{browser.current_url}' "
+        "did not navigate to /dashboard within 30s"
+    )
+
+    # Verify the ticket appears in the client's tab (CI list may render async)
+    ticket_list = TicketListPage(browser)
+    ticket_list.click_tab("All tickets")
+    assert ticket_list.wait_for_ticket_in_list(_SHARED_TICKET_NAME, timeout=20), (
+        f"Ticket '{_SHARED_TICKET_NAME}' not found in list after creation."
+    )
 
 
 @allure.feature("Ticket Lifecycle")
@@ -136,19 +137,11 @@ def test_employee_view_ticket(login_as, browser):
     login_as("employee")
     ticket_list = TicketListPage(browser)
 
-    # Search in "All" tab first
-    titles = ticket_list.get_ticket_titles()
-    found = any(_SHARED_TICKET_NAME in t for t in titles)
-
-    if not found:
-        # Try clicking "All" tab explicitly
-        ticket_list.click_tab("All")
-        titles = ticket_list.get_ticket_titles()
-        found = any(_SHARED_TICKET_NAME in t for t in titles)
-
-    assert found, (
+    # Click "All" tab and wait for the ticket to appear (list may render async)
+    ticket_list.click_tab("All")
+    assert ticket_list.wait_for_ticket_in_list(_SHARED_TICKET_NAME, timeout=20), (
         f"Employee cannot see ticket '{_SHARED_TICKET_NAME}'. "
-        f"Visible tickets: {titles}"
+        f"Visible tickets: {ticket_list.get_ticket_titles()}"
     )
 
 
@@ -167,6 +160,12 @@ def test_employee_change_status(login_as, browser):
     """
     login_as("employee")
     ticket_list = TicketListPage(browser)
+
+    # Ensure ticket is visible before clicking (list may render async after login)
+    ticket_list.click_tab("All")
+    assert ticket_list.wait_for_ticket_in_list(_SHARED_TICKET_NAME, timeout=20), (
+        f"Employee cannot find ticket '{_SHARED_TICKET_NAME}' to open."
+    )
 
     # Find and open the ticket
     ticket_list.click_ticket_by_title(_SHARED_TICKET_NAME)
@@ -188,12 +187,11 @@ def test_client_sees_ticket_in_list(login_as, browser):
     login_as("client")
     ticket_list = TicketListPage(browser)
 
-    titles = ticket_list.get_ticket_titles()
-    found = any(_SHARED_TICKET_NAME in t for t in titles)
-
-    assert found, (
+    # Click client's tab and wait for the ticket to appear (list may render async)
+    ticket_list.click_tab("All tickets")
+    assert ticket_list.wait_for_ticket_in_list(_SHARED_TICKET_NAME, timeout=20), (
         f"Client cannot see their ticket '{_SHARED_TICKET_NAME}'. "
-        f"Visible titles: {titles}"
+        f"Visible titles: {ticket_list.get_ticket_titles()}"
     )
 
 

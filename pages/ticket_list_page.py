@@ -126,6 +126,18 @@ class TicketListPage(BasePage):
         except Exception:
             return []
 
+    def wait_for_ticket_in_list(self, title: str, timeout: int = 20) -> bool:
+        """Wait until a ticket with the given title appears visible in the list.
+
+        Uses is_any_visible() to handle React's hidden-DOM-duplicate pattern and
+        to give the list time to render after creation or navigation.
+        """
+        locator = (
+            By.XPATH,
+            f"//h3[contains(@class,'line-clamp') and contains(text(),'{title}')]",
+        )
+        return self.is_any_visible(locator, timeout=timeout)
+
     def find_ticket_by_title(self, title: str) -> Optional[object]:
         """Return the first h3 whose text contains the given title."""
         locator = (By.XPATH, f"//h3[contains(text(),'{title}')]")

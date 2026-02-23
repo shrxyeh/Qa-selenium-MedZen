@@ -179,8 +179,16 @@ class TicketCreatePage(BasePage):
           - 'Next' button
         """
         logger.info("Filling Step 2: work point='%s'", work_point)
-        if self.is_visible(self.WORK_POINT_INPUT, timeout=10):
-            self.type_text(self.WORK_POINT_INPUT, work_point)
+        # Use is_any_visible() to handle React's hidden-DOM-duplicate pattern.
+        # If the primary locator is found visible, iterate find_elements() to type
+        # into the first displayed one (same pattern as click_first_visible).
+        if self.is_any_visible(self.WORK_POINT_INPUT, timeout=10):
+            for el in self.driver.find_elements(*self.WORK_POINT_INPUT):
+                if el.is_displayed():
+                    el.clear()
+                    el.send_keys(work_point)
+                    logger.debug("Typed work point into visible WORK_POINT_INPUT")
+                    break
         else:
             logger.warning("Work point input not found — Step 2 may be optional or already skipped.")
         self.click_next()
