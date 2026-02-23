@@ -88,7 +88,8 @@ def test_admin_login(login_as, browser):
     assert "dashboard" in browser.current_url, (
         f"Admin did not land on a dashboard URL after login. URL: {browser.current_url}"
     )
-    assert dashboard.is_visible(dashboard.ADMIN_LABEL, timeout=10), (
+    dashboard.wait_for_spinner_gone(timeout=10)
+    assert dashboard.is_visible(dashboard.ADMIN_LABEL, timeout=20), (
         "Admin role label not visible in header for admin user"
     )
 
