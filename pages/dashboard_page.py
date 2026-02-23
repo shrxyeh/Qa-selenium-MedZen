@@ -107,9 +107,15 @@ class DashboardPage(BasePage):
 
         # Admin dashboard renders extra components; wait until New Ticket button
         # is visible before returning so callers can assert on it immediately.
+        # Uses is_any_visible() to handle the hidden-DOM-duplicate pattern.
         if "admin-dashboard" in self.driver.current_url:
             try:
-                self.wait_for_visible(self.NEW_TICKET_BUTTON, timeout=25)
+                WebDriverWait(self.driver, 25).until(
+                    lambda d: any(
+                        e.is_displayed()
+                        for e in d.find_elements(*self.NEW_TICKET_BUTTON)
+                    )
+                )
             except Exception:
                 logger.warning("Admin New Ticket button not visible within 25s — continuing.")
 
@@ -120,10 +126,10 @@ class DashboardPage(BasePage):
         return self.get_text(self.HEADER_MOTTO)
 
     def has_new_ticket_button(self) -> bool:
-        return self.is_visible(self.NEW_TICKET_BUTTON, timeout=10)
+        return self.is_any_visible(self.NEW_TICKET_BUTTON, timeout=10)
 
     def has_export_button(self) -> bool:
-        return self.is_visible(self.EXPORT_BUTTON, timeout=10)
+        return self.is_any_visible(self.EXPORT_BUTTON, timeout=10)
 
     def get_visible_tabs(self) -> List[str]:
         """Return list of visible tab label strings.
@@ -154,18 +160,19 @@ class DashboardPage(BasePage):
 
     def click_new_ticket(self) -> "DashboardPage":
         logger.info("Clicking + New Ticket")
-        self.click(self.NEW_TICKET_BUTTON)
+        self.click_first_visible(self.NEW_TICKET_BUTTON)
         return self
 
     def click_tab(self, tab_name: str) -> "DashboardPage":
         """Click a tab by its visible text.
 
-        Tabs are plain <button> elements (class: 'px-4 py-1.5 rounded-full ...').
-        They do NOT use role='tab' or a class containing 'tab'.
+        Uses click_first_visible() to handle hidden DOM duplicates — React
+        renders a hidden copy of tab buttons that would cause wait_for_clickable()
+        to time out if the hidden node appears first in the DOM.
         """
         logger.info("Clicking tab: %s", tab_name)
         locator = (By.XPATH, f"//button[normalize-space()='{tab_name}']")
-        self.click(locator)
+        self.click_first_visible(locator)
         return self
 
     def get_ticket_count(self) -> int:

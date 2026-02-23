@@ -131,7 +131,7 @@ def test_admin_has_admin_label_in_header(login_as, browser):
     login_as("admin")
     dashboard = DashboardPage(browser)
 
-    assert dashboard.is_visible(dashboard.ADMIN_LABEL, timeout=20), (
+    assert dashboard.is_any_visible(dashboard.ADMIN_LABEL, timeout=20), (
         "Admin should see 'Admin' label in dashboard header but it was not found"
     )
 

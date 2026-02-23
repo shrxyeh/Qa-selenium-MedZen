@@ -93,11 +93,13 @@ class TicketListPage(BasePage):
     def click_tab(self, tab_name: str) -> "TicketListPage":
         """Click a tab by its visible text.
 
-        Tabs are plain <button> elements — no role='tab', no class 'tab'.
+        Uses click_first_visible() to handle hidden DOM duplicates — React
+        renders a hidden copy of tab buttons that causes wait_for_clickable()
+        to time out when the hidden node appears first in the DOM.
         """
         logger.info("Clicking tab: %s", tab_name)
         locator = (By.XPATH, f"//button[normalize-space()='{tab_name}']")
-        self.click(locator)
+        self.click_first_visible(locator)
         self.wait_for_spinner_gone()
         return self
 

@@ -149,6 +149,54 @@ class BasePage:
         except TimeoutException:
             return False
 
+    def is_any_visible(self, locator: tuple, timeout: int = 3) -> bool:
+        """Return True if ANY element matching locator is visible within timeout.
+
+        Handles React's hidden-DOM-duplicate pattern where find_element() returns
+        a hidden node first, causing is_visible() to falsely return False.
+        Uses find_elements() + is_displayed() across all matches.
+        """
+        def _check(driver):
+            try:
+                return any(e.is_displayed() for e in driver.find_elements(*locator))
+            except Exception:
+                return False
+
+        try:
+            WebDriverWait(self.driver, timeout).until(_check)
+            return True
+        except TimeoutException:
+            return False
+
+    def click_first_visible(self, locator: tuple, timeout: Optional[int] = None) -> "BasePage":
+        """Click the first visible element matching locator.
+
+        Handles React's hidden-DOM-duplicate pattern where wait_for_clickable()
+        finds the hidden first node and times out waiting for it to become
+        clickable. Finds all matching elements and clicks the first displayed one.
+        """
+        t = timeout or self.timeout
+
+        def _any_visible(driver):
+            try:
+                return any(e.is_displayed() for e in driver.find_elements(*locator))
+            except Exception:
+                return False
+
+        WebDriverWait(self.driver, t).until(
+            _any_visible,
+            message=f"No visible element found for {locator} within {t}s",
+        )
+        for el in self.driver.find_elements(*locator):
+            try:
+                if el.is_displayed():
+                    el.click()
+                    logger.debug("Clicked first visible: %s", locator)
+                    return self
+            except Exception:
+                continue
+        raise TimeoutException(f"No visible element could be clicked for {locator}")
+
     def is_present(self, locator: tuple, timeout: int = 3) -> bool:
         """Return True if element is present in DOM (may not be visible)."""
         try:
