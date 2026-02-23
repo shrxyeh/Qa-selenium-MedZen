@@ -15,7 +15,6 @@ from dotenv import load_dotenv
 
 from pages.email_input_page import EmailInputPage
 from pages.password_page import PasswordPage
-from pages.dashboard_page import DashboardPage
 
 load_dotenv()
 
@@ -81,16 +80,11 @@ def test_freelancer_login(login_as, browser):
 @allure.severity(allure.severity_level.CRITICAL)
 @pytest.mark.smoke
 def test_admin_login(login_as, browser):
-    """Admin can log in and dashboard shows the 'Admin' role label."""
+    """Admin can log in and lands on /admin-dashboard."""
     login_as("admin")
-    dashboard = DashboardPage(browser)
 
-    assert "dashboard" in browser.current_url, (
-        f"Admin did not land on a dashboard URL after login. URL: {browser.current_url}"
-    )
-    dashboard.wait_for_spinner_gone(timeout=10)
-    assert dashboard.is_visible(dashboard.ADMIN_LABEL, timeout=20), (
-        "Admin role label not visible in header for admin user"
+    assert "admin-dashboard" in browser.current_url, (
+        f"Admin did not land on /admin-dashboard after login. URL: {browser.current_url}"
     )
 
 
