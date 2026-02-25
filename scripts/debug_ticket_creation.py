@@ -133,7 +133,7 @@ def main() -> None:
         ).send_keys("DEBUG_Ticket_Test")
 
         # ── Click Next (Step 1 → Step 2) ──────────────────────────────────────
-        print("\n6. Clicking Next (Step 1 → Step 2)...")
+        print("\n6. Clicking Next (Step 1 -> Step 2)...")
         next_btns = driver.find_elements(By.XPATH,
             "//button[contains(normalize-space(),'Next')]")
         for btn in next_btns:

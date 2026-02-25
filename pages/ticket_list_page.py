@@ -8,6 +8,7 @@ All locators confirmed from live DOM (2026-02-23).
 """
 
 import logging
+import time
 from typing import List, Optional
 
 from selenium.webdriver.common.by import By
@@ -46,7 +47,7 @@ class TicketListPage(BasePage):
     # Empty state
     EMPTY_STATE = (
         By.XPATH,
-        "//*[contains(text(),'No tickets') or contains(text(),'no tickets')]",
+        "//*[contains(.,'No tickets') or contains(.,'no tickets')]",
     )
 
     # Export button
@@ -128,21 +129,25 @@ class TicketListPage(BasePage):
         except Exception:
             return []
 
-    def wait_for_ticket_in_list(self, title: str, timeout: int = 20) -> bool:
+    def wait_for_ticket_in_list(self, title: str, timeout: int = 30) -> bool:
         """Wait until a ticket with the given title appears visible in the list.
 
-        Uses is_any_visible() to handle React's hidden-DOM-duplicate pattern and
-        to give the list time to render after creation or navigation.
+        Uses get_all_visible_titles() polling loop — more reliable than XPath
+        contains(.) because it matches against Selenium's rendered innerText,
+        which avoids false-negatives caused by React DOM duplicates or
+        whitespace differences in XPath string-value evaluation.
         """
-        locator = (
-            By.XPATH,
-            f"//h3[contains(@class,'line-clamp') and contains(text(),'{title}')]",
-        )
-        return self.is_any_visible(locator, timeout=timeout)
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if any(title in t for t in self.get_ticket_titles()):
+                return True
+            time.sleep(0.5)
+        # Final check after deadline
+        return any(title in t for t in self.get_ticket_titles())
 
     def find_ticket_by_title(self, title: str) -> Optional[object]:
         """Return the first h3 whose text contains the given title."""
-        locator = (By.XPATH, f"//h3[contains(text(),'{title}')]")
+        locator = (By.XPATH, f"//h3[contains(.,'{title}')]")
         if self.is_visible(locator, timeout=5):
             return self.find(locator)
         return None
@@ -159,7 +164,7 @@ class TicketListPage(BasePage):
         locator = (
             By.XPATH,
             f"//*[contains(@class,'rounded-2xl') and contains(@class,'cursor-p')]"
-            f"[.//h3[contains(text(),'{title}')]]",
+            f"[.//h3[contains(.,'{title}')]]",
         )
         if not self.is_visible(locator, timeout=3):
             logger.info("Ticket not visible on current tab — switching to 'All'")
@@ -191,11 +196,11 @@ class TicketListPage(BasePage):
         logger.info("Opening three-dot menu on card: %s", title)
         card_locator = (
             By.XPATH,
-            f"//*[contains(@class,'rounded-2xl')][.//h3[contains(text(),'{title}')]]",
+            f"//*[contains(@class,'rounded-2xl')][.//h3[contains(.,'{title}')]]",
         )
         button_locator = (
             By.XPATH,
-            f"//*[contains(@class,'rounded-2xl')][.//h3[contains(text(),'{title}')]]"
+            f"//*[contains(@class,'rounded-2xl')][.//h3[contains(.,'{title}')]]"
             f"//button[contains(@class,'p-1') and contains(@class,'rounded-full')]",
         )
         # Hover over the card to trigger any hover-dependent visibility
@@ -244,7 +249,7 @@ class TicketListPage(BasePage):
         card_locator = (
             By.XPATH,
             f"//*[contains(@class,'rounded-2xl') and contains(@class,'cursor-p')]"
-            f"[.//h3[contains(text(),'{title}')]]",
+            f"[.//h3[contains(.,'{title}')]]",
         )
         if not self.is_visible(card_locator, timeout=3):
             logger.info("Ticket not on current tab — switching to 'All'")
@@ -254,7 +259,7 @@ class TicketListPage(BasePage):
         self.click(self.MENU_DELETE)
         self.confirm_delete()
         # Wait for the card to actually disappear before returning
-        title_locator = (By.XPATH, f"//h3[contains(@class,'line-clamp') and contains(text(),'{title}')]")
+        title_locator = (By.XPATH, f"//h3[contains(@class,'line-clamp') and contains(.,'{title}')]")
         self.wait_for_gone(title_locator, timeout=10)
         logger.info("Ticket deleted and confirmed gone: %s", title)
         return self

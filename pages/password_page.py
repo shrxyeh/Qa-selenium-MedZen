@@ -57,7 +57,7 @@ class PasswordPage(BasePage):
                 "Falling back to element visibility check."
             )
         # Always wait for the password input to be visible regardless of URL
-        self.wait_for_visible(self.PASSWORD_INPUT, timeout=15)
+        self.wait_for_visible(self.PASSWORD_INPUT, timeout=30)
         return self
 
     def is_loaded(self) -> bool:

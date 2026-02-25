@@ -180,15 +180,23 @@ class TicketCreatePage(BasePage):
         """
         Fill Step 2 — 'Add works in points'.
 
-        Confirmed fields (screenshot 2026-02-23):
-          - One text input per work point (placeholder 'Eg. This project A includes...')
-          - '+ Add one more point' button to add more (not used here — one point is sufficient)
-          - 'Next' button
+        Confirmed from live DOM (2026-02-23 debug run):
+          - Step 2 loads with ZERO work-point inputs
+          - Must click '+ Add one more point' first — this creates the first input
+          - Input placeholder: 'Eg. This project A includes everything...'
+          - 'Next' button to proceed
         """
         logger.info("Filling Step 2: work point='%s'", work_point)
+
+        # Step 2 starts empty — click '+ Add one more point' to create the first input.
         # Use is_any_visible() to handle React's hidden-DOM-duplicate pattern.
-        # If the primary locator is found visible, iterate find_elements() to type
-        # into the first displayed one (same pattern as click_first_visible).
+        if self.is_any_visible(self.ADD_POINT_BUTTON, timeout=10):
+            self.click_first_visible(self.ADD_POINT_BUTTON)
+            logger.debug("Clicked '+ Add one more point' to create first work-point input")
+        else:
+            logger.warning("'Add one more point' button not found on Step 2")
+
+        # Now wait for the work-point input to appear and fill it.
         if self.is_any_visible(self.WORK_POINT_INPUT, timeout=10):
             for el in self.driver.find_elements(*self.WORK_POINT_INPUT):
                 if el.is_displayed():
@@ -197,7 +205,25 @@ class TicketCreatePage(BasePage):
                     logger.debug("Typed work point into visible WORK_POINT_INPUT")
                     break
         else:
-            logger.warning("Work point input not found — Step 2 may be optional or already skipped.")
+            # Fallback: use any visible text input that isn't the navbar Search box
+            inputs = self.driver.find_elements(
+                By.XPATH, "//input[@type='text' or not(@type)] | //textarea"
+            )
+            filled = False
+            for inp in inputs:
+                try:
+                    ph = inp.get_attribute("placeholder") or ""
+                    if inp.is_displayed() and "Search" not in ph and inp.get_attribute("type") != "file":
+                        inp.clear()
+                        inp.send_keys(work_point)
+                        logger.debug("Fallback: typed work point into input placeholder='%s'", ph)
+                        filled = True
+                        break
+                except Exception:
+                    pass
+            if not filled:
+                logger.warning("Work point input not found even after clicking '+ Add one more point'.")
+
         self.click_next()
         return self
 
@@ -205,10 +231,11 @@ class TicketCreatePage(BasePage):
         """
         Fill Step 3 — Ticket Details.
 
-        Confirmed fields (screenshot 2026-02-23):
-          - Ticket number (auto-generated, read-only — no input needed)
-          - UID (auto-generated, read-only — no input needed)
-          - Priority dropdown (default 'P1 – Critical'; only changed if priority arg provided)
+        Confirmed from live DOM (2026-02-23 debug run):
+          - Ticket number (disabled input, placeholder 'MZI ****') — backend auto-populates
+          - UID           (disabled input, placeholder 'MED *****') — backend auto-populates
+          - Priority      (standard <select>, default 'P1 – Critical')
+          - 'Create Ticket' submit button
 
         Does NOT click 'Create Ticket' — call submit() separately.
         """
