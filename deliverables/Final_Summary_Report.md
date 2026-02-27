@@ -83,17 +83,137 @@ A professional end-to-end Selenium automation framework has been delivered for t
 
 ## 5. Platform Bugs Identified
 
-The following defects were discovered during test execution and are reported for developer action.
+The following defects were discovered during automated test execution. Each bug has been confirmed, reproduced consistently, and is ready to be handed to the development team for investigation.
 
-| ID | Severity | Description |
-|----|----------|-------------|
-| BUG-001 | Critical | Ticket number (MZI****) not auto-populated by backend — field remains empty throughout Step 3 |
-| BUG-002 | High | Employee "All" tab shows only assigned tickets — unassigned client tickets are invisible |
-| BUG-003 | High | Admin ticket creation wizard broken — Step 2 "Add work points" button missing for admin role |
-| BUG-004 | Medium | File upload fails for all file types — alert: "Failed to upload files: All files failed to upload" |
-| BUG-005 | Medium | "Works to do" section not rendered in ticket detail panel |
-| BUG-006 | Medium | "Internal" messaging tab not accessible for employee role |
-| BUG-007 | Medium | Status change UI absent — no control available to change ticket status for any role |
+---
+
+### BUG-001 — Ticket Number Never Generated
+**Severity**: Critical
+**Affected Role(s)**: All roles (Client, Employee, Freelancer, Admin)
+
+**What should happen:**
+Every ticket created on the platform is supposed to receive a unique reference number in the format `MZI****` (e.g., `MZI0042`). This number appears in Step 3 of the ticket creation wizard and is the primary way users, employees, and admins reference a specific ticket in conversation or support.
+
+**What actually happens:**
+The ticket number field stays completely blank at all times — before, during, and after the wizard is completed. The field is there visually but it is never filled in. No number is ever assigned.
+
+**Real-world impact:**
+A client submits a support ticket and asks their employee, "Can you check ticket MZI0042?" — but no such number exists anywhere. Users have no unique reference to share. Employees cannot look up tickets by ID. This also breaks any downstream feature (email notifications, admin reports, API integrations) that depends on ticket numbers.
+
+**Where to reproduce:**
+Log in as any user → click **+ New Ticket** → complete Step 1 and Step 2 → reach Step 3. The "Ticket No." field (labelled `MZI ****`) is blank and remains blank even after clicking **Create Ticket** and returning to the dashboard.
+
+---
+
+### BUG-002 — Employee Cannot See Client Tickets
+**Severity**: High
+**Affected Role(s)**: Employee
+
+**What should happen:**
+When an employee clicks the **All** tab on their dashboard, they should see every ticket submitted by every client — not just the ones specifically assigned to them. This is the standard behaviour for any support/helpdesk system where employees triage incoming work.
+
+**What actually happens:**
+The **All** tab behaves identically to the **Assigned Tickets** tab. Only tickets that have been explicitly assigned to that specific employee are shown. All other client-submitted tickets are invisible to them.
+
+**Real-world impact:**
+A client submits an urgent ticket. No employee has been assigned to it yet. Every employee logs in, looks at **All**, and sees nothing. The ticket sits unnoticed. Work that needs to be picked up never gets picked up unless an admin manually assigns it first — creating a bottleneck and delaying response times.
+
+**Where to reproduce:**
+Log in as a **Client** → create a new ticket (do not assign it to any employee). Log out. Log in as an **Employee** → click the **All** tab. The newly created, unassigned ticket does not appear.
+
+---
+
+### BUG-003 — Admin Cannot Create Tickets (Wizard Broken at Step 2)
+**Severity**: High
+**Affected Role(s)**: Admin
+
+**What should happen:**
+Admin users should be able to create tickets on behalf of clients or for internal tracking, using the same 3-step wizard available to clients. Step 2 of the wizard asks the user to add "work points" — a list of specific tasks or deliverables for that ticket.
+
+**What actually happens:**
+When an Admin enters the ticket creation wizard and reaches Step 2, the **"+ Add one more point"** button is completely missing. There is no way to add any work points. The wizard is stuck — the admin cannot progress the way a client can.
+
+**Real-world impact:**
+Admins are blocked from creating tickets entirely (or can only create incomplete tickets with no work breakdown). Any workflow where an admin raises a ticket — for example, creating internal tasks or raising tickets on behalf of offline clients — is broken. This is a role-specific regression: the same wizard works correctly for clients.
+
+**Where to reproduce:**
+Log in as **Admin** → click **+ New Ticket** → fill in Step 1 (project name, description) → click **Next**. On Step 2, the **"+ Add one more point"** button that appears for Client accounts is absent. The step cannot be completed normally.
+
+---
+
+### BUG-004 — File Attachments Always Fail to Upload
+**Severity**: Medium
+**Affected Role(s)**: Client (and any role that attaches files)
+
+**What should happen:**
+During ticket creation, clients can attach supporting files — screenshots of an issue, design documents, reference images, etc. The file is uploaded and stored with the ticket so employees can access it when working on the request.
+
+**What actually happens:**
+Every file upload attempt fails, regardless of file type (JPG, PNG, PDF, TXT) or file size. The platform displays the following error alert:
+
+> *"Failed to upload files: All files failed to upload"*
+
+The file attachment step in the wizard cannot be completed.
+
+**Real-world impact:**
+Clients who need to share a screenshot of a bug, a design brief, or a contract document cannot do so through the platform. They are forced to share files outside the system (email, WhatsApp, etc.), which breaks the workflow and removes traceability. This is especially disruptive for design or development projects where file sharing is central to the work.
+
+**Where to reproduce:**
+Log in as **Client** → click **+ New Ticket** → complete Step 1 and Step 2 → on Step 3, use the file attachment field to upload any file → click **Create Ticket**. The error alert appears and the ticket is created without any attachment.
+
+---
+
+### BUG-005 — "Works To Do" Section Missing from Ticket Detail
+**Severity**: Medium
+**Affected Role(s)**: All roles
+
+**What should happen:**
+When a user opens a ticket and views its detail panel, they should see a **"Works to do"** section listing the specific work points that were entered during ticket creation. This gives employees and clients a clear breakdown of what tasks are included in the ticket.
+
+**What actually happens:**
+The "Works to do" section is not rendered at all in the ticket detail panel. Even when work points were entered during creation, they do not appear when the ticket is opened.
+
+**Real-world impact:**
+Employees opening a ticket have no visibility into the scope of work — they can see the ticket title and description, but not the specific deliverables. This makes it impossible to manage work in a structured way and defeats the purpose of the work-points feature in the creation wizard.
+
+**Where to reproduce:**
+Log in as **Client** → create a ticket, adding at least one work point in Step 2 (e.g., "Design homepage layout"). After creation, click the ticket to open its detail panel. The "Works to do" section and the work point just entered are not visible.
+
+---
+
+### BUG-006 — Internal Messaging Tab Hidden from Employees
+**Severity**: Medium
+**Affected Role(s)**: Employee
+
+**What should happen:**
+The ticket detail panel has two messaging tabs: a **Client** tab (visible to the client) and an **Internal** tab (visible only to the internal team — employees and admins). The Internal tab is meant for team-only discussions about a ticket without the client seeing it.
+
+**What actually happens:**
+When an employee opens a ticket, the **Internal** tab is not present. Employees only see the Client-facing tab and have no way to access or write internal notes.
+
+**Real-world impact:**
+Employees cannot have private team discussions about a ticket. If an employee wants to flag something internally — "this client is difficult, handle carefully" or "blocked waiting on third party" — there is no channel to do so within the platform. Internal coordination moves to external tools, reducing visibility and creating information silos.
+
+**Where to reproduce:**
+Log in as **Employee** → open any ticket from the dashboard. In the detail panel on the right side, the tab bar shows only the Client tab. The **Internal** tab is absent. Compare with the expected UI where both tabs should be visible.
+
+---
+
+### BUG-007 — Ticket Status Cannot Be Changed
+**Severity**: Medium
+**Affected Role(s)**: All roles (primarily Employee and Admin)
+
+**What should happen:**
+Tickets should move through a lifecycle: **Open → In Progress → Closed** (or similar). Employees and admins should be able to update the status of a ticket from the detail panel — for example, marking a ticket as "In Progress" when work starts, or "Closed" when it is resolved.
+
+**What actually happens:**
+There is no UI control anywhere on the ticket detail panel that allows a status change. The current status is displayed as a badge (read-only), but there is no button, dropdown, or clickable element to change it.
+
+**Real-world impact:**
+All tickets are permanently stuck at their initial status and can never be progressed or closed through the platform. Admins and clients have no way to track whether work is in progress or completed. Any reporting, SLA tracking, or workflow automation that depends on ticket status is non-functional. The status feature exists visually but is completely inoperative.
+
+**Where to reproduce:**
+Log in as **Employee** or **Admin** → open any ticket. The status badge (e.g., "Open") is visible in the detail panel. There is no way to click it, edit it, or select a new status. The same is true for all other roles.
 
 ---
 
