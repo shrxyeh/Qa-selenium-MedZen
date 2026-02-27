@@ -210,10 +210,13 @@ def test_admin_can_delete_ticket(login_as, browser):
     # Step 2 — Admin logs in (login_as navigates to /email-input first)
     login_as("admin")
 
-    # Step 3 — Wait for ticket to appear in admin's list, then delete
+    # Step 3 — Wait for ticket to appear in admin's list, then delete.
+    # Refresh after tab click to force a fresh list load in headless CI environments.
     ticket_list = TicketListPage(browser)
     ticket_list.click_tab("All")
-    assert ticket_list.wait_for_ticket_in_list(ticket_name, timeout=20), (
+    browser.refresh()
+    ticket_list.click_tab("All")
+    assert ticket_list.wait_for_ticket_in_list(ticket_name, timeout=45), (
         f"Admin cannot find ticket '{ticket_name}' in the list to delete."
     )
     ticket_list.delete_ticket_by_title(ticket_name)
@@ -243,4 +246,80 @@ def test_client_has_no_delete_option(login_as, browser):
     ticket_list.open_three_dot_menu_on_first_card()
     assert not ticket_list.is_delete_option_visible(), (
         "Client should NOT have a Delete option in the ticket menu but one was found"
+    )
+
+
+@allure.feature("RBAC")
+@allure.story("Freelancer Permissions")
+@allure.severity(allure.severity_level.NORMAL)
+@pytest.mark.rbac
+def test_freelancer_can_view_ticket_list(login_as, browser):
+    """Freelancer lands on the dashboard and the tab bar is visible."""
+    login_as("freelancer")
+
+    from pages.dashboard_page import DashboardPage
+    dashboard = DashboardPage(browser)
+    tabs = dashboard.get_visible_tabs()
+
+    assert tabs, (
+        f"Freelancer should see at least one tab on the dashboard. Tabs found: {tabs}"
+    )
+
+
+@allure.feature("RBAC")
+@allure.story("Freelancer Permissions")
+@allure.severity(allure.severity_level.NORMAL)
+@pytest.mark.rbac
+def test_freelancer_can_open_ticket_detail(login_as, browser):
+    """Freelancer can open a ticket card and see the detail panel title."""
+    import time
+    login_as("freelancer")
+    ticket_list = TicketListPage(browser)
+    ticket_list.click_tab("All")
+
+    titles = ticket_list.get_ticket_titles()
+    if not titles:
+        pytest.skip("No tickets visible for freelancer — ensure test tickets exist.")
+
+    ticket_list.click_ticket_by_title(titles[0])
+    time.sleep(2)
+
+    from pages.ticket_detail_page import TicketDetailPage
+    detail = TicketDetailPage(browser)
+    title = detail.get_ticket_title()
+    assert title, (
+        "Freelancer should be able to open ticket detail panel and see a title."
+    )
+
+
+@allure.feature("RBAC")
+@allure.story("Client Permissions")
+@allure.severity(allure.severity_level.NORMAL)
+@pytest.mark.rbac
+def test_search_input_accessible_for_client(login_as, browser):
+    """Client can interact with the search input and results remain visible."""
+    import time
+    login_as("client")
+
+    from pages.dashboard_page import DashboardPage
+    dashboard = DashboardPage(browser)
+
+    if not dashboard.is_any_visible(dashboard.SEARCH_INPUT, timeout=5):
+        pytest.skip("Search input not visible on client dashboard.")
+
+    ticket_list = TicketListPage(browser)
+    ticket_list.click_tab("All tickets")
+    titles = ticket_list.get_ticket_titles()
+
+    if not titles:
+        pytest.skip("No tickets found for client — need at least one ticket to test search.")
+
+    search_term = titles[0].split()[0] if titles[0].split() else titles[0][:5]
+    dashboard.type_text(dashboard.SEARCH_INPUT, search_term)
+    time.sleep(1)
+
+    cards_after = ticket_list.get_ticket_cards()
+    assert len(cards_after) >= 1, (
+        f"After typing '{search_term}' in search, expected at least 1 ticket card. "
+        f"Cards found: {len(cards_after)}"
     )

@@ -66,12 +66,16 @@ class TicketCreatePage(BasePage):
     # Navigation buttons
     NEXT_BUTTON = (By.XPATH, "//button[normalize-space()='Next']")
     BACK_BUTTON_MODAL = (By.XPATH, "//button[normalize-space()='Back' or normalize-space()='Previous']")
-    # "Create Ticket" is the confirmed button text on Step 3 (from screenshot)
+    # "Create Ticket" is the confirmed button text for client Step 3.
+    # Admin wizard may use a different label — include common alternatives.
     SUBMIT_BUTTON = (
         By.XPATH,
         "//button[normalize-space()='Create Ticket'"
         " or normalize-space()='Submit'"
-        " or normalize-space()='Create']",
+        " or normalize-space()='Create'"
+        " or normalize-space()='Save'"
+        " or normalize-space()='Confirm'"
+        " or normalize-space()='Save Ticket']",
     )
     CLOSE_BUTTON = (
         By.XPATH,
@@ -101,12 +105,12 @@ class TicketCreatePage(BasePage):
     TICKET_NUMBER_INPUT = (By.XPATH, "//input[contains(@placeholder,'MZI')]")
     UID_INPUT           = (By.XPATH, "//input[contains(@placeholder,'MED')]")
 
-    # Priority dropdown — custom React select; default is "P1 – Critical"
+    # Priority dropdown — native <select> element (confirmed from step3.html 2026-02-23).
+    # Options: P1 - Critical, P2 - High, P3 - Medium, P4 - Low, P5 - Very Low
+    # Use select_dropdown_by_text() (not click_option_by_text) for native selects.
     PRIORITY_DROPDOWN = (
         By.XPATH,
-        "//*[contains(normalize-space(),'P1') or contains(normalize-space(),'Critical')"
-        " or contains(normalize-space(),'Priority')]"
-        "[self::button or self::div or self::select][1]",
+        "//select[.//option[contains(.,'P1') or contains(.,'Critical')]][1]",
     )
 
     # Success / confirmation
@@ -137,10 +141,30 @@ class TicketCreatePage(BasePage):
     ) -> "TicketCreatePage":
         logger.info("Filling Step 1: project='%s', type='%s'", project_name, project_type)
 
-        # Project name
-        self.type_text(self.PROJECT_NAME_INPUT, project_name)
+        # Dispatch native input/change events after send_keys to ensure React's
+        # controlled input state is committed before clicking Next.
+        el = self.wait_for_visible(self.PROJECT_NAME_INPUT)
+        el.clear()
+        el.send_keys(project_name)
+        self.driver.execute_script(
+            """
+            var setter = Object.getOwnPropertyDescriptor(
+                window.HTMLInputElement.prototype, 'value'
+            ).set;
+            setter.call(arguments[0], arguments[1]);
+            arguments[0].dispatchEvent(new Event('input',  { bubbles: true }));
+            arguments[0].dispatchEvent(new Event('change', { bubbles: true }));
+            """,
+            el, project_name,
+        )
 
-        # Description (optional)
+        # Click the description field to trigger blur on the project name input,
+        # which activates the Next button in the React component.
+        if self.is_visible(self.DESCRIPTION_INPUT, timeout=3):
+            desc_els = self.driver.find_elements(*self.DESCRIPTION_INPUT)
+            visible_desc = [e for e in desc_els if e.is_displayed()]
+            if visible_desc:
+                visible_desc[0].click()
         if description and self.is_visible(self.DESCRIPTION_INPUT, timeout=3):
             self.type_text(self.DESCRIPTION_INPUT, description)
 
@@ -188,9 +212,20 @@ class TicketCreatePage(BasePage):
         """
         logger.info("Filling Step 2: work point='%s'", work_point)
 
+        # Confirm Step 1→Step 2 transition: wait for the Step 1 project name input
+        # to become invisible. If it's still visible, the transition hasn't completed.
+        try:
+            self.wait_for_gone(self.PROJECT_NAME_INPUT, timeout=10)
+            logger.debug("Step 1→Step 2 transition confirmed (PROJECT_NAME_INPUT gone).")
+        except Exception:
+            logger.warning(
+                "fill_step2: PROJECT_NAME_INPUT still visible — "
+                "Step 1 transition may not have completed."
+            )
+
         # Step 2 starts empty — click '+ Add one more point' to create the first input.
-        # Use is_any_visible() to handle React's hidden-DOM-duplicate pattern.
-        if self.is_any_visible(self.ADD_POINT_BUTTON, timeout=10):
+        # Timeout increased to 20s to allow for slow React re-renders.
+        if self.is_any_visible(self.ADD_POINT_BUTTON, timeout=20):
             self.click_first_visible(self.ADD_POINT_BUTTON)
             logger.debug("Clicked '+ Add one more point' to create first work-point input")
         else:
@@ -258,9 +293,8 @@ class TicketCreatePage(BasePage):
                 "Ticket number not auto-populated within 45s — submitting anyway."
             )
 
-        if priority and self.is_visible(self.PRIORITY_DROPDOWN, timeout=5):
-            self.click(self.PRIORITY_DROPDOWN)
-            self.click_option_by_text(priority)
+        if priority and self.is_any_visible(self.PRIORITY_DROPDOWN, timeout=5):
+            self.select_dropdown_by_text(self.PRIORITY_DROPDOWN, priority)
         return self
 
     def submit(self) -> "TicketCreatePage":

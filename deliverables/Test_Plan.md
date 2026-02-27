@@ -65,7 +65,7 @@
 
 ## 4. Test Suite Summary
 
-### Smoke (6 tests)
+### Smoke (9 tests)
 | Test ID | Test Name | Assertion |
 |---------|-----------|-----------|
 | SM-001 | test_page_title | Page title contains 'MedZen' |
@@ -74,17 +74,41 @@
 | SM-004 | test_freelancer_login | Dashboard loads after login |
 | SM-005 | test_admin_login | Dashboard loads + 'Admin' label visible |
 | SM-006 | test_invalid_email_does_not_proceed | Invalid email does NOT land on dashboard |
+| SM-007 | test_wrong_password_shows_error | Wrong password displays an error message |
+| SM-008 | test_empty_email_shows_validation | Empty email submission stays on login page |
+| SM-009 | test_cancel_ticket_wizard_returns_to_dashboard | Cancelling wizard returns to /dashboard |
 
-### End-to-End (5 tests)
+### End-to-End — Ticket Lifecycle (5 tests)
 | Test ID | Test Name | Assertion |
 |---------|-----------|-----------|
 | E2E-001 | test_client_create_ticket | Ticket appears in list after creation |
 | E2E-002 | test_employee_view_ticket | Employee can see client-created ticket |
 | E2E-003 | test_employee_change_status | Ticket detail panel opens correctly |
 | E2E-004 | test_client_sees_ticket_in_list | Client can find their ticket |
-| E2E-005 | test_ticket_with_file_attachment | Ticket creation succeeds with file upload |
+| E2E-005 | test_ticket_with_file_attachment | Ticket creation flow completes with file attached |
 
-### RBAC (10 tests)
+### End-to-End — Ticket Detail (8 tests)
+| Test ID | Test Name | Assertion |
+|---------|-----------|-----------|
+| DET-001 | test_detail_title_matches_created_ticket | Detail panel shows correct ticket title |
+| DET-002 | test_detail_works_to_do_section_visible | Works to do section is visible |
+| DET-003 | test_detail_status_badge_visible | Status badge shows non-empty text |
+| DET-004 | test_detail_back_navigation_returns_to_list | Back button closes the detail panel |
+| DET-005 | test_detail_client_send_message | Client can send a message |
+| DET-006 | test_detail_internal_tab_accessible_by_employee | Employee can access Internal tab |
+| DET-007 | test_employee_can_change_ticket_status | Employee can change ticket status |
+| DET-008 | test_detail_description_shown_if_provided | Description text appears in detail panel |
+
+### End-to-End — Creation Variants (5 tests)
+| Test ID | Test Name | Assertion |
+|---------|-----------|-----------|
+| VAR-001 | test_create_ticket_with_description | Description text visible in detail after creation |
+| VAR-002 | test_create_ticket_with_priority_p3 | Ticket created with P3 Medium priority |
+| VAR-003 | test_create_ticket_with_multiple_work_points | Ticket created with 3 work points |
+| VAR-004 | test_admin_creates_ticket | Admin completes ticket creation wizard |
+| VAR-005 | test_cancel_wizard_mid_step2 | Cancel on Step 2 returns to /dashboard |
+
+### RBAC (13 tests)
 | Test ID | Test Name | Assertion |
 |---------|-----------|-----------|
 | RBAC-001 | test_client_has_new_ticket_button | Client sees + New Ticket |
@@ -97,6 +121,9 @@
 | RBAC-008 | test_admin_has_new_ticket_and_export | Admin sees both buttons |
 | RBAC-009 | test_admin_can_delete_ticket | Admin can delete a ticket via three-dot menu |
 | RBAC-010 | test_client_has_no_delete_option | Client has no delete access |
+| RBAC-011 | test_freelancer_can_view_ticket_list | Freelancer sees at least one tab |
+| RBAC-012 | test_freelancer_can_open_ticket_detail | Freelancer can open a ticket detail panel |
+| RBAC-013 | test_search_input_accessible_for_client | Client can use the search input |
 
 ---
 

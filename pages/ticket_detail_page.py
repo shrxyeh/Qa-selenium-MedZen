@@ -1,12 +1,12 @@
 """
-TicketDetailPage — ticket detail view (split panel or full page).
+TicketDetailPage — ticket detail view (split panel).
 
-Observed from screenshots:
-- Left panel: ticket list
-- Right panel: ticket detail with title, "Works to do" section, Client/Internal tab toggle,
-  message thread, message input bar
+Opens on the right side of /dashboard when a ticket card is clicked.
+URL remains /dashboard throughout; no navigation occurs.
 
-⚠️  Locators are TENTATIVE. Confirm via locator_discovery.py or HTML inspection.
+Role visibility:
+- Client/Internal message tabs: employee and admin only
+- Status change controls: employee and admin only
 """
 
 import logging
@@ -22,45 +22,47 @@ logger = logging.getLogger(__name__)
 class TicketDetailPage(BasePage):
     # ── Locators ──────────────────────────────────────────────────────────────
 
-    # Back button / breadcrumb
-    BACK_BUTTON = (By.XPATH, "//button[contains(@aria-label,'back') or contains(@class,'back')]")
+    BACK_BUTTON = (
+        By.XPATH,
+        "//button[contains(@aria-label,'back') or contains(@aria-label,'Back')"
+        " or contains(@aria-label,'close') or contains(@aria-label,'Close')]",
+    )
 
-    # Ticket title in the detail panel (confirmed from live DOM 2026-02-23).
-    # Detail panel appears as a right-side panel; URL stays /dashboard.
-    # Title is: <h1 class='text-lg font-bold text-gray-900 truncate'>
-    # Distinguished from header h1 ('text-xl font-semibold') by 'truncate' class.
+    # Panel title: <h1 class='text-lg font-bold text-gray-900 truncate'>
+    # The 'truncate' class distinguishes it from the header h1 ('text-xl font-semibold').
     TICKET_TITLE = (By.CSS_SELECTOR, "h1[class*='truncate']")
     TICKET_TITLE_FALLBACK = (By.XPATH, "//h1[contains(@class,'font-bold') and contains(@class,'text-lg')]")
 
-    # Status badge
     STATUS_BADGE = (
         By.XPATH,
         "//*[contains(@class,'status') or contains(@class,'badge') or contains(@class,'tag')]",
     )
 
-    # "Works to do" section
-    WORKS_TO_DO_SECTION = (By.XPATH, "//*[contains(text(),'Works to do')]")
+    # Status change trigger — employee/admin only
+    STATUS_CHANGE_TRIGGER = (
+        By.XPATH,
+        "//button[contains(@class,'status') or contains(@aria-label,'status')]"
+        " | //*[contains(normalize-space(),'Change Status') or contains(normalize-space(),'Update Status')]",
+    )
+
+    WORKS_TO_DO_SECTION = (By.XPATH, "//*[contains(.,'Works to do')]")
     EDIT_BUTTON = (By.XPATH, "//button[contains(normalize-space(),'Edit')]")
 
-    # Message tabs (Client / Internal)
+    # Message tabs — visible for employee/admin; not shown for client
     CLIENT_TAB = (By.XPATH, "//*[@role='tab' or contains(@class,'tab')][normalize-space()='Client']")
     INTERNAL_TAB = (By.XPATH, "//*[@role='tab' or contains(@class,'tab')][normalize-space()='Internal']")
 
-    # Message thread
     MESSAGES = (By.CSS_SELECTOR, "[class*='message'], [class*='chat']")
 
-    # Message input
-    MESSAGE_INPUT = (
-        By.CSS_SELECTOR,
-        "input[placeholder*='message' i], textarea[placeholder*='message' i], [contenteditable='true']",
-    )
+    # <input placeholder='Message...' type='text'>
+    MESSAGE_INPUT = (By.CSS_SELECTOR, "input[placeholder='Message...']")
+
     SEND_BUTTON = (
         By.XPATH,
-        "//button[@type='submit' or contains(@aria-label,'send') or contains(@class,'send')]",
+        "//button[@type='submit' or contains(@aria-label,'send') or contains(@aria-label,'Send')]",
     )
 
-    # Empty conversation state
-    NO_MESSAGES = (By.XPATH, "//*[contains(text(),'No messages') or contains(text(),'Start the conversation')]")
+    NO_MESSAGES = (By.XPATH, "//*[contains(.,'No messages') or contains(.,'Start the conversation')]")
 
     # ── Actions & Reads ───────────────────────────────────────────────────────
 
@@ -84,10 +86,42 @@ class TicketDetailPage(BasePage):
         return self
 
     def send_message(self, text: str) -> "TicketDetailPage":
+        """Type a message and submit it.
+
+        Presses Enter after typing (primary pattern for chat-style inputs).
+        Falls back to clicking the Send button if Enter doesn't work.
+        """
+        from selenium.webdriver.common.keys import Keys
         logger.info("Sending message: %s", text[:40])
         self.type_text(self.MESSAGE_INPUT, text)
-        self.click(self.SEND_BUTTON)
+        # Press Enter — most common submit mechanism for chat-style inputs
+        for el in self.driver.find_elements(*self.MESSAGE_INPUT):
+            if el.is_displayed():
+                el.send_keys(Keys.RETURN)
+                return self
+        # Fallback: click explicit Send button
+        if self.is_visible(self.SEND_BUTTON, timeout=3):
+            self.click(self.SEND_BUTTON)
         return self
+
+    def change_status(self, new_status: str) -> bool:
+        """Attempt to change ticket status. Returns True on success, False if UI not found.
+
+        Requires employee/admin role. The STATUS_CHANGE_TRIGGER locator is tentative
+        until the employee detail DOM is confirmed via debug_ticket_detail.py as employee.
+        """
+        if not self.is_visible(self.STATUS_CHANGE_TRIGGER, timeout=5):
+            return False
+        self.click(self.STATUS_CHANGE_TRIGGER)
+        option_locator = (
+            By.XPATH,
+            f"//*[normalize-space()='{new_status}']"
+            f"[contains(@role,'option') or self::li or self::button]",
+        )
+        if self.is_visible(option_locator, timeout=3):
+            self.click(option_locator)
+            return True
+        return False
 
     def get_messages(self) -> List[str]:
         try:

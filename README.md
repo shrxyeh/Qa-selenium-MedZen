@@ -4,7 +4,7 @@ End-to-end test suite for the MedZen Innovations ticketing platform.
 **Target**: https://tickets.medzeninnovations.in
 **Author**: Shreyash Naik
 
-**Stack**: Python 3.12 · Selenium 4 · pytest · Allure · pytest-xdist
+**Stack**: Python 3.12 · Selenium 4 · pytest · Allure
 
 ---
 
@@ -31,14 +31,19 @@ allure serve reports/allure-results
 
 | Command | Suite | Tests |
 |---------|-------|-------|
-| `pytest -m smoke` | Login sanity, page load | 6 |
-| `pytest -m e2e` | Full ticket lifecycle | 5 |
-| `pytest -m rbac` | Role permission matrix | 10 |
-| `pytest` | All tests | 21 |
+| `pytest -m smoke` | Login sanity, validation, page load | 9 |
+| `pytest -m rbac` | Role permission matrix | 13 |
+| `pytest -m e2e` | Full ticket lifecycle, detail view, variants | 18 |
+| `pytest` | All tests | 40 |
 
-### Parallel execution
+> **Note:** Run test files individually when running the full suite to avoid OTP rate limiting on shared accounts.
+
 ```bash
-pytest -n 4 -m smoke --alluredir=reports/allure-results
+pytest tests/smoke/ -v
+pytest tests/rbac/ -v
+pytest tests/e2e/test_ticket_creation_variants.py -v
+pytest tests/e2e/test_ticket_detail.py -v
+pytest tests/e2e/test_ticket_lifecycle.py -v
 ```
 
 ---
@@ -112,7 +117,7 @@ ADMIN_EMAIL, ADMIN_PASSWORD
 automation/
 ├── pages/          Page Object Model
 ├── fixtures/       pytest fixtures (browser, auth, artifacts)
-├── utils/          Helpers (waits, data_gen, locator_discovery)
+├── utils/          Helpers (waits, data_gen, cleanup)
 ├── tests/          Test files (smoke/, e2e/, rbac/)
 ├── config/         Non-secret defaults
 ├── deliverables/   Client-facing documentation

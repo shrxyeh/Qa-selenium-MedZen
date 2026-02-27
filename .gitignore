@@ -1,4 +1,4 @@
-# Environment (never commit credentials)
+# Credentials — never commit
 .env
 
 # Pytest cache
@@ -9,8 +9,14 @@ __pycache__/
 *.pyd
 
 # Allure results (generated at runtime)
+allure-results/
 reports/allure-results/
 reports/allure-html/
+debug_output/
+
+# Internal debug / discovery utilities
+scripts/
+reports/locator_discovery.json
 
 # Python virtual environments
 venv/
