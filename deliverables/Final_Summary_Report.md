@@ -218,10 +218,6 @@ To confirm it is role-specific: Log in as **Client** or **Admin** and repeat —
 
 ---
 
-> **Note:** An earlier draft of this report listed an additional bug (Internal messaging tab hidden from employees). This was a false positive — the tab is present and visible. The underlying issue is that the messaging functionality itself is broken for the employee role (BUG-006 above). The test locator has been corrected.
-
----
-
 ## 6. How to Run the Full Suite
 
 ```bash
