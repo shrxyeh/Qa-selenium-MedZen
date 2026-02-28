@@ -246,11 +246,13 @@ allure serve reports/allure-results
 ## 7. Recommended Next Steps
 
 1. **Fix BUG-001** (ticket number): Investigate backend ticket number assignment — the MZI**** field is never populated
-2. **Fix BUG-002** (admin wizard): Restore the "Add work points" step for admin role
-3. **Fix BUG-003** (file upload): Investigate the file upload service — all uploads are rejected
-4. **Add `data-testid` attributes** to React components for long-term selector stability
-5. **Implement status change tests** once BUG-006 is resolved — infrastructure (`change_status()`) is already in place
-6. **Run nightly CI** — validate `.github/workflows/nightly.yml` triggers at 02:00 UTC
+2. **Fix BUG-002** (admin wizard): Restore the "Add work points" step for admin role in the ticket creation wizard
+3. **Fix BUG-003** (file upload): Investigate presigned URL generation — cloud storage service is rejecting all file uploads platform-wide
+4. **Fix BUG-004** (work points for employee): Employee role cannot see or add work points — investigate role-based rendering permissions in the detail panel
+5. **Fix BUG-005** (status change): Add a status change control (dropdown or button) to the ticket detail panel for Employee and Admin roles
+6. **Fix BUG-006** (employee messaging): Investigate why employee role messages are silently dropped — likely a role-permission issue in the messaging API
+7. **Add `data-testid` attributes** to React components for long-term selector stability
+8. **Run nightly CI** — validate `.github/workflows/nightly.yml` triggers at 02:00 UTC
 
 ---
 
