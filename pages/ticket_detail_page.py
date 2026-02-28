@@ -48,9 +48,9 @@ class TicketDetailPage(BasePage):
     WORKS_TO_DO_SECTION = (By.XPATH, "//*[contains(.,'Works to do')]")
     EDIT_BUTTON = (By.XPATH, "//button[contains(normalize-space(),'Edit')]")
 
-    # Message tabs — visible for employee/admin; not shown for client
-    CLIENT_TAB = (By.XPATH, "//*[@role='tab' or contains(@class,'tab')][normalize-space()='Client']")
-    INTERNAL_TAB = (By.XPATH, "//*[@role='tab' or contains(@class,'tab')][normalize-space()='Internal']")
+    # Message tabs — pill-shaped <button> elements (no role='tab', no 'tab' class)
+    CLIENT_TAB = (By.XPATH, "//button[normalize-space()='Client']")
+    INTERNAL_TAB = (By.XPATH, "//button[normalize-space()='Internal']")
 
     MESSAGES = (By.CSS_SELECTOR, "[class*='message'], [class*='chat']")
 

@@ -1,7 +1,7 @@
 # Final Summary Report — MedZen Selenium Automation
 **Version**: 2.0 | **Date**: February 2026
 **Prepared by**: Shreyash Naik, QA Automation Engineer
-**Status**: All 40 tests passing ✅
+**Status**: All 41 tests passing ✅
 
 ---
 
@@ -9,10 +9,10 @@
 
 A professional end-to-end Selenium automation framework has been delivered for the MedZen Innovations ticketing platform. The framework covers login flows, input validation, role-based access control, ticket lifecycle, ticket detail interactions, creation variants, and admin operations — across all four user roles (Client, Employee, Freelancer, Admin).
 
-**Total tests implemented**: 40
+**Total tests implemented**: 41
 **Test suites**: 3 (smoke, e2e, rbac)
 **CI/CD**: GitHub Actions (push/PR smoke + nightly full suite)
-**Bugs identified**: 7 (see Section 5)
+**Bugs identified**: 6 (see Section 5)
 
 ---
 
@@ -41,15 +41,15 @@ A professional end-to-end Selenium automation framework has been delivered for t
 | Suite | Tests | Critical | Normal |
 |-------|-------|----------|--------|
 | Smoke | 9 | 5 | 4 |
-| E2E | 18 | 2 | 16 |
+| E2E | 19 | 2 | 17 |
 | RBAC | 13 | 5 | 8 |
-| **Total** | **40** | **12** | **28** |
+| **Total** | **41** | **12** | **29** |
 
 ### By Role
 | Role | Tests |
 |------|-------|
 | Client | 17 |
-| Employee | 8 |
+| Employee | 9 |
 | Freelancer | 5 |
 | Admin | 6 |
 | Multi-role | 4 |
@@ -105,25 +105,7 @@ Log in as any user → click **+ New Ticket** → complete Step 1 and Step 2 →
 
 ---
 
-### BUG-002 — Employee Cannot See Client Tickets
-**Severity**: High
-**Affected Role(s)**: Employee
-
-**What should happen:**
-When an employee clicks the **All** tab on their dashboard, they should see every ticket submitted by every client — not just the ones specifically assigned to them. This is the standard behaviour for any support/helpdesk system where employees triage incoming work.
-
-**What actually happens:**
-The **All** tab behaves identically to the **Assigned Tickets** tab. Only tickets that have been explicitly assigned to that specific employee are shown. All other client-submitted tickets are invisible to them.
-
-**Real-world impact:**
-A client submits an urgent ticket. No employee has been assigned to it yet. Every employee logs in, looks at **All**, and sees nothing. The ticket sits unnoticed. Work that needs to be picked up never gets picked up unless an admin manually assigns it first — creating a bottleneck and delaying response times.
-
-**Where to reproduce:**
-Log in as a **Client** → create a new ticket (do not assign it to any employee). Log out. Log in as an **Employee** → click the **All** tab. The newly created, unassigned ticket does not appear.
-
----
-
-### BUG-003 — Admin Cannot Create Tickets (Wizard Broken at Step 2)
+### BUG-002 — Admin Cannot Create Tickets (Wizard Broken at Step 2)
 **Severity**: High
 **Affected Role(s)**: Admin
 
@@ -141,7 +123,7 @@ Log in as **Admin** → click **+ New Ticket** → fill in Step 1 (project name,
 
 ---
 
-### BUG-004 — File Attachments Always Fail to Upload
+### BUG-003 — File Attachments Always Fail to Upload
 **Severity**: Medium
 **Affected Role(s)**: Client (and any role that attaches files)
 
@@ -163,43 +145,30 @@ Log in as **Client** → click **+ New Ticket** → complete Step 1 and Step 2 �
 
 ---
 
-### BUG-005 — "Works To Do" Section Missing from Ticket Detail
+### BUG-004 — Work Points Broken: Not Displayed and Cannot Be Added via Edit
 **Severity**: Medium
 **Affected Role(s)**: All roles
 
 **What should happen:**
-When a user opens a ticket and views its detail panel, they should see a **"Works to do"** section listing the specific work points that were entered during ticket creation. This gives employees and clients a clear breakdown of what tasks are included in the ticket.
+When a user opens a ticket, the **"Works to do"** section should list every work point entered during ticket creation. Users should also be able to click **Edit** inside that section to add or update work points after the ticket is created.
 
 **What actually happens:**
-The "Works to do" section is not rendered at all in the ticket detail panel. Even when work points were entered during creation, they do not appear when the ticket is opened.
+Two failures were observed:
+
+1. **Work points from creation are not displayed.** The "Works to do" section header is present but always empty — no work points appear inside it regardless of how many were added during Step 2 of the creation wizard.
+
+2. **Adding via Edit does not work.** Clicking the **Edit** button inside the "Works to do" section opens an edit mode. Clicking **Add** to create a new work point produces no result — no input appears, no point is added, and the section remains empty.
 
 **Real-world impact:**
-Employees opening a ticket have no visibility into the scope of work — they can see the ticket title and description, but not the specific deliverables. This makes it impossible to manage work in a structured way and defeats the purpose of the work-points feature in the creation wizard.
+The entire work-breakdown feature is non-functional from both directions: work points cannot be seen after creation and cannot be added after the fact. Employees open a ticket and have no idea what tasks are expected of them. Clients cannot update or refine the scope once a ticket is submitted. The feature exists visually but delivers no value.
 
 **Where to reproduce:**
-Log in as **Client** → create a ticket, adding at least one work point in Step 2 (e.g., "Design homepage layout"). After creation, click the ticket to open its detail panel. The "Works to do" section and the work point just entered are not visible.
+- *Creation path*: Log in as **Client** → create a ticket, add a work point in Step 2 (e.g., "Design homepage layout") → open the ticket → "Works to do" section is empty.
+- *Edit path*: Open any ticket → click **Edit** in the "Works to do" section → click **Add** → nothing renders.
 
 ---
 
-### BUG-006 — Internal Messaging Tab Hidden from Employees
-**Severity**: Medium
-**Affected Role(s)**: Employee
-
-**What should happen:**
-The ticket detail panel has two messaging tabs: a **Client** tab (visible to the client) and an **Internal** tab (visible only to the internal team — employees and admins). The Internal tab is meant for team-only discussions about a ticket without the client seeing it.
-
-**What actually happens:**
-When an employee opens a ticket, the **Internal** tab is not present. Employees only see the Client-facing tab and have no way to access or write internal notes.
-
-**Real-world impact:**
-Employees cannot have private team discussions about a ticket. If an employee wants to flag something internally — "this client is difficult, handle carefully" or "blocked waiting on third party" — there is no channel to do so within the platform. Internal coordination moves to external tools, reducing visibility and creating information silos.
-
-**Where to reproduce:**
-Log in as **Employee** → open any ticket from the dashboard. In the detail panel on the right side, the tab bar shows only the Client tab. The **Internal** tab is absent. Compare with the expected UI where both tabs should be visible.
-
----
-
-### BUG-007 — Ticket Status Cannot Be Changed
+### BUG-005 — Ticket Status Cannot Be Changed
 **Severity**: Medium
 **Affected Role(s)**: All roles (primarily Employee and Admin)
 
@@ -214,6 +183,35 @@ All tickets are permanently stuck at their initial status and can never be progr
 
 **Where to reproduce:**
 Log in as **Employee** or **Admin** → open any ticket. The status badge (e.g., "Open") is visible in the detail panel. There is no way to click it, edit it, or select a new status. The same is true for all other roles.
+
+### BUG-006 — Employee Cannot Send Messages in Either Client or Internal Tab
+**Severity**: Medium
+**Affected Role(s)**: Employee
+
+**What should happen:**
+When an employee opens a ticket, they should be able to:
+- Type a message in the **Client** tab and have it visible to both the client and the team.
+- Type a message in the **Internal** tab and have it visible to the internal team only.
+
+Both tabs are visible and clickable for employees. This is confirmed to work correctly for Admin — admin can send and view messages in both tabs.
+
+**What actually happens:**
+Messaging is broken for employee in **both tabs**:
+
+- **Client tab**: Employee types a message and submits it. The message does not appear. The chat stays empty ("No messages yet") with no error or confirmation.
+- **Internal tab**: Same behaviour — message is typed, submitted, and silently dropped. Nothing is displayed.
+
+There is no error message shown. From the employee's perspective, the send action appears to complete but nothing happens.
+
+**Real-world impact:**
+Employees are completely cut off from the platform's communication layer. They can read tickets but cannot reply to clients or leave internal notes. All coordination must happen outside the platform (WhatsApp, email, etc.), making the messaging feature useless for the employee role. Clients wait for responses that never arrive inside the system. Internal team notes are lost entirely.
+
+**Where to reproduce:**
+Log in as **Employee** → open any ticket → click the **Client** tab → type any message → press Enter. Nothing appears. Click the **Internal** tab → type any message → press Enter. Nothing appears. Log in as **Admin** and repeat the same steps in both tabs — messages send and display correctly, confirming this is role-specific.
+
+---
+
+> **Note:** An earlier draft of this report listed an additional bug (Internal messaging tab hidden from employees). This was a false positive — the tab is present and visible. The underlying issue is that the messaging functionality itself is broken for the employee role (BUG-006 above). The test locator has been corrected.
 
 ---
 
@@ -241,10 +239,10 @@ allure serve reports/allure-results
 ## 7. Recommended Next Steps
 
 1. **Fix BUG-001** (ticket number): Investigate backend ticket number assignment — the MZI**** field is never populated
-2. **Fix BUG-003** (admin wizard): Restore the "Add work points" step for admin role
-3. **Fix BUG-004** (file upload): Investigate the file upload service — all uploads are rejected
+2. **Fix BUG-002** (admin wizard): Restore the "Add work points" step for admin role
+3. **Fix BUG-003** (file upload): Investigate the file upload service — all uploads are rejected
 4. **Add `data-testid` attributes** to React components for long-term selector stability
-5. **Implement status change tests** once BUG-007 is resolved — infrastructure (`change_status()`) is already in place
+5. **Implement status change tests** once BUG-006 is resolved — infrastructure (`change_status()`) is already in place
 6. **Run nightly CI** — validate `.github/workflows/nightly.yml` triggers at 02:00 UTC
 
 ---

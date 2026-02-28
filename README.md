@@ -33,8 +33,8 @@ allure serve reports/allure-results
 |---------|-------|-------|
 | `pytest -m smoke` | Login sanity, validation, page load | 9 |
 | `pytest -m rbac` | Role permission matrix | 13 |
-| `pytest -m e2e` | Full ticket lifecycle, detail view, variants | 18 |
-| `pytest` | All tests | 40 |
+| `pytest -m e2e` | Full ticket lifecycle, detail view, variants | 19 |
+| `pytest` | All tests | 41 |
 
 > **Note:** Run test files individually when running the full suite to avoid OTP rate limiting on shared accounts.
 

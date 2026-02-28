@@ -75,7 +75,7 @@
 | SM-005 | test_admin_login | Dashboard loads + 'Admin' label visible |
 | SM-006 | test_invalid_email_does_not_proceed | Invalid email does NOT land on dashboard |
 | SM-007 | test_wrong_password_shows_error | Wrong password displays an error message |
-| SM-008 | test_empty_email_shows_validation | Empty email submission stays on login page |
+| SM-008 | test_empty_email_stays_on_page | Empty email submission stays on login page |
 | SM-009 | test_cancel_ticket_wizard_returns_to_dashboard | Cancelling wizard returns to /dashboard |
 
 ### End-to-End — Ticket Lifecycle (5 tests)
@@ -87,7 +87,7 @@
 | E2E-004 | test_client_sees_ticket_in_list | Client can find their ticket |
 | E2E-005 | test_ticket_with_file_attachment | Ticket creation flow completes with file attached |
 
-### End-to-End — Ticket Detail (8 tests)
+### End-to-End — Ticket Detail (9 tests)
 | Test ID | Test Name | Assertion |
 |---------|-----------|-----------|
 | DET-001 | test_detail_title_matches_created_ticket | Detail panel shows correct ticket title |
@@ -98,6 +98,7 @@
 | DET-006 | test_detail_internal_tab_accessible_by_employee | Employee can access Internal tab |
 | DET-007 | test_employee_can_change_ticket_status | Employee can change ticket status |
 | DET-008 | test_detail_description_shown_if_provided | Description text appears in detail panel |
+| DET-009 | test_detail_employee_send_message | Employee message sends and appears in chat (xfail — BUG-006) |
 
 ### End-to-End — Creation Variants (5 tests)
 | Test ID | Test Name | Assertion |

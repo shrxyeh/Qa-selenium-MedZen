@@ -1,5 +1,5 @@
 # Coverage Matrix — MedZen Innovations
-**Version**: 2.0 | **Date**: February 2026 | **Status**: 40 tests, 0 failures ✅
+**Version**: 2.1 | **Date**: February 2026 | **Status**: 41 tests, 0 failures ✅
 
 ---
 
@@ -28,14 +28,16 @@
 | **Admin creates ticket** | — | — | — | ⚠️ VAR-004 | VAR-004 | e2e |
 | **Cancel wizard mid-step** | ✅ VAR-005 | — | — | — | VAR-005 | e2e |
 | **View ticket** | ✅ E2E-004 | ✅ E2E-002 | — | — | E2E-002,004 | e2e |
+| **Employee opens ticket detail** | — | ⚠️ E2E-003 | — | — | E2E-003 | e2e |
 | **Ticket detail title** | ✅ DET-001 | — | — | — | DET-001 | e2e |
 | **Works to do section** | ⚠️ DET-002 | — | — | — | DET-002 | e2e |
 | **Status badge visible** | ⚠️ DET-003 | — | — | — | DET-003 | e2e |
 | **Back navigation** | ⚠️ DET-004 | — | — | — | DET-004 | e2e |
 | **Client sends message** | ✅ DET-005 | — | — | — | DET-005 | e2e |
-| **Internal tab (employee)** | — | ⚠️ DET-006 | — | — | DET-006 | e2e |
+| **Internal tab (employee)** | — | ✅ DET-006 | — | — | DET-006 | e2e |
 | **Employee changes status** | — | ⚠️ DET-007 | — | — | DET-007 | e2e |
 | **Description shown in detail** | ✅ DET-008 | — | — | — | DET-008 | e2e |
+| **Employee sends message** | — | ⚠️ DET-009 | — | — | DET-009 | e2e |
 | **File attachment** | ⚠️ E2E-005 | — | — | — | E2E-005 | e2e |
 
 **Legend**: ✅ = tested/verified working | ❌ = tested/verified absent (correct) | ⚠️ = tested/known platform bug (xfail/skip) | — = not in scope for this role
@@ -47,9 +49,9 @@
 | Marker | Tests | Features Covered |
 |--------|-------|-----------------|
 | smoke | 9 | Login (all roles), page load, validation, cancel flow |
-| e2e | 18 | Ticket lifecycle, detail view, creation variants, file upload |
+| e2e | 19 | Ticket lifecycle, detail view, creation variants, file upload, employee messaging |
 | rbac | 13 | New Ticket, Export, Assigned tab, Admin label, Delete, Freelancer access, Search |
-| **Total** | **40** | |
+| **Total** | **41** | |
 
 ---
 
@@ -58,9 +60,8 @@
 | Bug ID | Severity | Description |
 |--------|----------|-------------|
 | BUG-001 | Critical | Ticket number (MZI****) never populated by backend |
-| BUG-002 | High | Employee All tab only shows assigned tickets |
-| BUG-003 | High | Admin wizard Step 2 broken — Add work points button missing |
-| BUG-004 | Medium | File upload service rejects all files |
-| BUG-005 | Medium | Works to do section not rendered in detail panel |
-| BUG-006 | Medium | Internal tab not shown for employee role |
-| BUG-007 | Medium | Status change UI absent for all roles |
+| BUG-002 | High | Admin wizard Step 2 broken — Add work points button missing |
+| BUG-003 | Medium | File upload service rejects all files |
+| BUG-004 | Medium | Work points not displayed in detail panel; Edit > Add also non-functional |
+| BUG-005 | Medium | Status change UI absent for all roles |
+| BUG-006 | Medium | Employee messaging broken — messages not sent or displayed (admin messaging works) |
