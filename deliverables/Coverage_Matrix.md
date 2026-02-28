@@ -65,3 +65,4 @@
 | BUG-004 | Medium | Work points not visible for Employee role; Edit > Add also non-functional (Client and Admin unaffected) |
 | BUG-005 | Medium | Status change UI absent for all roles |
 | BUG-006 | Medium | Employee messaging broken in both tabs — messages silently dropped (Client and Admin messaging works correctly) |
+| BUG-007 | High | OTP sent to any email without registration check — causes AWS SES bounces and SES suspension risk |

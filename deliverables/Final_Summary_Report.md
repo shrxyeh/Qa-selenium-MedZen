@@ -12,7 +12,7 @@ A professional end-to-end Selenium automation framework has been delivered for t
 **Total tests implemented**: 41
 **Test suites**: 3 (smoke, e2e, rbac)
 **CI/CD**: GitHub Actions (push/PR smoke + nightly full suite)
-**Bugs identified**: 6 (see Section 5)
+**Bugs identified**: 7 (see Section 5)
 
 ---
 
@@ -218,6 +218,28 @@ To confirm it is role-specific: Log in as **Client** or **Admin** and repeat —
 
 ---
 
+### BUG-007 — OTP Sent to Any Email Without Validating Registration (AWS SES Bounce Risk)
+**Severity**: High
+**Affected Role(s)**: All roles — anyone who submits any email on the login page
+
+**What should happen:**
+When a user enters an email on the login page and clicks **Get OTP**, the platform should first verify that the email belongs to a registered account. If it does not, it should show an error such as "Email not found" and not send any email. This prevents resource waste, protects against abuse, and keeps the AWS SES sending reputation healthy.
+
+**What actually happens:**
+The platform sends a real OTP email via AWS SES to **any email address submitted** — including unregistered addresses and fake domains — without checking if the account exists. When the domain is invalid, SES cannot deliver the email and sends a **Delivery Status Notification (Failure)** bounce back to `support@medzeninnovations.in`.
+
+This was discovered when the automated test suite submitted a test email (`nonexistent_test_user_zzz@invalid-domain-xyz.com`) during CI runs — every push to `main` triggered a new OTP send, causing repeated bounce emails to land in the client's inbox.
+
+**Real-world impact:**
+- **SES bounce rate increases** with every failed delivery. Amazon monitors sender bounce rates and will suspend the SES account if the bounce rate exceeds ~5%. A suspended SES account means **no emails are delivered to anyone** — including legitimate OTPs for real users.
+- Any person can spam the login page with fake emails and cause repeated OTP sends at the platform's AWS cost.
+- The client's `support@` inbox receives a bounce notification for every failed delivery, creating noise and confusion.
+
+**Where to reproduce:**
+Go to the login page → enter any email with a non-existent domain (e.g., `test@fake-domain-that-does-not-exist.com`) → click **Get OTP**. An OTP email is dispatched. Check `support@medzeninnovations.in` — a bounce notification arrives shortly after.
+
+---
+
 ## 6. How to Run the Full Suite
 
 ```bash
@@ -247,8 +269,9 @@ allure serve reports/allure-results
 4. **Fix BUG-004** (work points for employee): Employee role cannot see or add work points — investigate role-based rendering permissions in the detail panel
 5. **Fix BUG-005** (status change): Add a status change control (dropdown or button) to the ticket detail panel for Employee and Admin roles
 6. **Fix BUG-006** (employee messaging): Investigate why employee role messages are silently dropped — likely a role-permission issue in the messaging API
-7. **Add `data-testid` attributes** to React components for long-term selector stability
-8. **Run nightly CI** — validate `.github/workflows/nightly.yml` triggers at 02:00 UTC
+7. **Fix BUG-007** (OTP without registration check): Add server-side validation — only send OTP if the email belongs to a registered account; return a generic error otherwise
+8. **Add `data-testid` attributes** to React components for long-term selector stability
+9. **Run nightly CI** — validate `.github/workflows/nightly.yml` triggers at 02:00 UTC
 
 ---
 
