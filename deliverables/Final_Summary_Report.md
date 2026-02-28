@@ -145,26 +145,29 @@ Log in as **any role** → navigate to any page that includes a file upload fiel
 
 ---
 
-### BUG-004 — Work Points Broken: Not Displayed and Cannot Be Added via Edit
+### BUG-004 — Work Points Not Visible and Cannot Be Added for Employee Role
 **Severity**: Medium
-**Affected Role(s)**: All roles
+**Affected Role(s)**: Employee only — Client and Admin can view work points correctly
 
 **What should happen:**
-When a user opens a ticket, the **"Works to do"** section should list every work point entered during ticket creation. Users should also be able to click **Edit** inside that section to add or update work points after the ticket is created.
+When an employee opens a ticket, the **"Works to do"** section should list every work point entered by the client during ticket creation. Employees should also be able to click **Edit** inside that section to add or update work points as the work progresses.
 
 **What actually happens:**
-Two failures were observed:
+Two failures are observed specifically for the **Employee** role:
 
-1. **Work points from creation are not displayed.** The "Works to do" section header is present but always empty — no work points appear inside it regardless of how many were added during Step 2 of the creation wizard.
+1. **Work points are not displayed.** The "Works to do" section header is present but always empty when viewed by an employee — no work points appear, regardless of how many were added during ticket creation.
 
-2. **Adding via Edit does not work.** Clicking the **Edit** button inside the "Works to do" section opens an edit mode. Clicking **Add** to create a new work point produces no result — no input appears, no point is added, and the section remains empty.
+2. **Adding via Edit does not work.** Clicking the **Edit** button opens an edit mode, but clicking **Add** produces no result — no input appears, no point is added, and the section remains empty.
+
+Client and Admin logins are able to view work points correctly; this is an employee-specific rendering or permission issue.
 
 **Real-world impact:**
-The entire work-breakdown feature is non-functional from both directions: work points cannot be seen after creation and cannot be added after the fact. Employees open a ticket and have no idea what tasks are expected of them. Clients cannot update or refine the scope once a ticket is submitted. The feature exists visually but delivers no value.
+Employees open a ticket and have no visibility into what tasks are expected of them. The work-breakdown that the client carefully entered is completely invisible to the person doing the work. Employees must ask clients to re-explain the scope outside the platform, defeating the purpose of the work points feature.
 
 **Where to reproduce:**
-- *Creation path*: Log in as **Client** → create a ticket, add a work point in Step 2 (e.g., "Design homepage layout") → open the ticket → "Works to do" section is empty.
-- *Edit path*: Open any ticket → click **Edit** in the "Works to do" section → click **Add** → nothing renders.
+Log in as **Client** → create a ticket with a work point in Step 2 (e.g., "Design homepage layout"). Log out. Log in as **Employee** → open the same ticket → the "Works to do" section is empty despite the work point existing.
+
+*Edit path (also broken for employee)*: While logged in as **Employee**, open any ticket → click **Edit** in the "Works to do" section → click **Add** → nothing renders.
 
 ---
 

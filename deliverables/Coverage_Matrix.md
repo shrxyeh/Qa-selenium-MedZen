@@ -30,7 +30,7 @@
 | **View ticket** | ✅ E2E-004 | ✅ E2E-002 | — | — | E2E-002,004 | e2e |
 | **Employee opens ticket detail** | — | ⚠️ E2E-003 | — | — | E2E-003 | e2e |
 | **Ticket detail title** | ✅ DET-001 | — | — | — | DET-001 | e2e |
-| **Works to do section** | ⚠️ DET-002 | — | — | — | DET-002 | e2e |
+| **Works to do section** | — | ⚠️ DET-002 | — | — | DET-002 | e2e |
 | **Status badge visible** | ⚠️ DET-003 | — | — | — | DET-003 | e2e |
 | **Back navigation** | ⚠️ DET-004 | — | — | — | DET-004 | e2e |
 | **Client sends message** | ✅ DET-005 | — | — | — | DET-005 | e2e |
@@ -62,6 +62,6 @@
 | BUG-001 | Critical | Ticket number (MZI****) never populated by backend |
 | BUG-002 | High | Admin wizard Step 2 broken — Add work points button missing |
 | BUG-003 | High | File upload broken platform-wide — backend fails to generate presigned URL |
-| BUG-004 | Medium | Work points not displayed in detail panel; Edit > Add also non-functional |
+| BUG-004 | Medium | Work points not visible for Employee role; Edit > Add also non-functional (Client and Admin unaffected) |
 | BUG-005 | Medium | Status change UI absent for all roles |
 | BUG-006 | Medium | Employee messaging broken in both tabs — messages silently dropped (Client and Admin messaging works correctly) |
