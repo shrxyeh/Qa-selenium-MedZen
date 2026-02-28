@@ -186,28 +186,30 @@ Log in as **Employee** or **Admin** → open any ticket. The status badge (e.g.,
 
 ### BUG-006 — Employee Cannot Send Messages in Either Client or Internal Tab
 **Severity**: Medium
-**Affected Role(s)**: Employee
+**Affected Role(s)**: Employee only — Client and Admin messaging works correctly
 
 **What should happen:**
 When an employee opens a ticket, they should be able to:
 - Type a message in the **Client** tab and have it visible to both the client and the team.
 - Type a message in the **Internal** tab and have it visible to the internal team only.
 
-Both tabs are visible and clickable for employees. This is confirmed to work correctly for Admin — admin can send and view messages in both tabs.
+Both tabs are visible and accessible for all roles. Messaging is confirmed working for **Client** (can send and receive in Client tab) and **Admin** (can send and receive in both Client and Internal tabs).
 
 **What actually happens:**
-Messaging is broken for employee in **both tabs**:
+Messaging is broken **exclusively for the Employee role** in both tabs:
 
 - **Client tab**: Employee types a message and submits it. The message does not appear. The chat stays empty ("No messages yet") with no error or confirmation.
 - **Internal tab**: Same behaviour — message is typed, submitted, and silently dropped. Nothing is displayed.
 
-There is no error message shown. From the employee's perspective, the send action appears to complete but nothing happens.
+There is no error message shown. From the employee's perspective, the send action appears to complete but nothing happens. The same actions performed under the **Client** or **Admin** login work correctly, confirming this is an employee-role-specific backend permission or API issue.
 
 **Real-world impact:**
-Employees are completely cut off from the platform's communication layer. They can read tickets but cannot reply to clients or leave internal notes. All coordination must happen outside the platform (WhatsApp, email, etc.), making the messaging feature useless for the employee role. Clients wait for responses that never arrive inside the system. Internal team notes are lost entirely.
+Employees are completely cut off from the platform's communication layer. They can read tickets but cannot reply to clients or leave internal notes. All coordination must happen outside the platform (WhatsApp, email, etc.), making the messaging feature useless for the employee role. Clients submit tickets, employees see them, but cannot respond — leaving clients waiting indefinitely for a reply that never arrives inside the system.
 
 **Where to reproduce:**
-Log in as **Employee** → open any ticket → click the **Client** tab → type any message → press Enter. Nothing appears. Click the **Internal** tab → type any message → press Enter. Nothing appears. Log in as **Admin** and repeat the same steps in both tabs — messages send and display correctly, confirming this is role-specific.
+Log in as **Employee** → open any ticket → click the **Client** tab → type any message → press Enter. Nothing appears. Click the **Internal** tab → type any message → press Enter. Nothing appears.
+
+To confirm it is role-specific: Log in as **Client** or **Admin** and repeat — messages send and display correctly in both tabs for those roles.
 
 ---
 

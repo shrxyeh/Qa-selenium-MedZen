@@ -64,4 +64,4 @@
 | BUG-003 | High | File upload broken platform-wide — backend fails to generate presigned URL |
 | BUG-004 | Medium | Work points not displayed in detail panel; Edit > Add also non-functional |
 | BUG-005 | Medium | Status change UI absent for all roles |
-| BUG-006 | Medium | Employee messaging broken — messages not sent or displayed (admin messaging works) |
+| BUG-006 | Medium | Employee messaging broken in both tabs — messages silently dropped (Client and Admin messaging works correctly) |
