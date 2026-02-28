@@ -123,25 +123,25 @@ Log in as **Admin** → click **+ New Ticket** → fill in Step 1 (project name,
 
 ---
 
-### BUG-003 — File Attachments Always Fail to Upload
-**Severity**: Medium
-**Affected Role(s)**: Client (and any role that attaches files)
+### BUG-003 — File Attachments Always Fail to Upload (Presigned URL Generation Broken)
+**Severity**: High
+**Affected Role(s)**: All roles — any file upload point across the entire platform
 
 **What should happen:**
-During ticket creation, clients can attach supporting files — screenshots of an issue, design documents, reference images, etc. The file is uploaded and stored with the ticket so employees can access it when working on the request.
+Users can attach supporting files — screenshots, design documents, reference images, contracts — at any point where the platform provides a file upload field. Files are uploaded to cloud storage and stored with the ticket so all parties can access them.
 
 **What actually happens:**
-Every file upload attempt fails, regardless of file type (JPG, PNG, PDF, TXT) or file size. The platform displays the following error alert:
+Every file upload attempt fails across all pages and all roles. The platform displays the following browser alert:
 
-> *"Failed to upload files: All files failed to upload"*
+> *"Failed to upload file: Failed to generate presigned URL. Please try again."*
 
-The file attachment step in the wizard cannot be completed.
+The backend is unable to generate a presigned URL for cloud storage (S3 or equivalent), so no file ever reaches the server. This is a platform-wide infrastructure failure — not limited to any single page or role.
 
 **Real-world impact:**
-Clients who need to share a screenshot of a bug, a design brief, or a contract document cannot do so through the platform. They are forced to share files outside the system (email, WhatsApp, etc.), which breaks the workflow and removes traceability. This is especially disruptive for design or development projects where file sharing is central to the work.
+No user on the platform can attach any file anywhere. Clients cannot share screenshots of bugs or design briefs. Employees cannot upload deliverables. The entire file-sharing workflow is non-functional, forcing users to share files outside the system (email, WhatsApp, etc.), which removes traceability and defeats the purpose of a project management platform.
 
 **Where to reproduce:**
-Log in as **Client** → click **+ New Ticket** → complete Step 1 and Step 2 → on Step 3, use the file attachment field to upload any file → click **Create Ticket**. The error alert appears and the ticket is created without any attachment.
+Log in as **any role** → navigate to any page that includes a file upload field (e.g., ticket creation Step 3) → attempt to upload any file (JPG, PNG, PDF, TXT). The browser alert "Failed to generate presigned URL" appears immediately and no file is stored.
 
 ---
 

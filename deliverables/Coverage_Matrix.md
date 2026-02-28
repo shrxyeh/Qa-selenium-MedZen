@@ -61,7 +61,7 @@
 |--------|----------|-------------|
 | BUG-001 | Critical | Ticket number (MZI****) never populated by backend |
 | BUG-002 | High | Admin wizard Step 2 broken — Add work points button missing |
-| BUG-003 | Medium | File upload service rejects all files |
+| BUG-003 | High | File upload broken platform-wide — backend fails to generate presigned URL |
 | BUG-004 | Medium | Work points not displayed in detail panel; Edit > Add also non-functional |
 | BUG-005 | Medium | Status change UI absent for all roles |
 | BUG-006 | Medium | Employee messaging broken — messages not sent or displayed (admin messaging works) |
