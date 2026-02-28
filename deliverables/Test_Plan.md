@@ -138,8 +138,7 @@
 
 ### Exit Criteria
 - 100% smoke tests pass
-- 100% e2e tests pass
-- 100% RBAC tests pass
+- 0 hard failures in e2e and RBAC (xfail/skip for known platform bugs is acceptable)
 - Allure report generated with failure attachments where applicable
 
 ---

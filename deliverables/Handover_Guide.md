@@ -20,15 +20,16 @@
 
 ```bash
 # Clone the repo
-git clone <repo-url>
-cd selenium_test/automation
+git clone https://github.com/shrxyeh/Qa-selenium-MedZen.git
+cd Qa-selenium-MedZen/automation
 
 # Install all dependencies
 pip install -r requirements.txt
 
-# Copy credentials template
-cp .env.example .env
-# Edit .env with real credentials (never commit this file)
+# Create your credentials file
+copy NUL .env   # Windows
+# touch .env   # Mac/Linux
+# Then fill in the values listed below (never commit this file)
 ```
 
 ### Required `.env` values

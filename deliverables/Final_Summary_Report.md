@@ -24,7 +24,7 @@ A professional end-to-end Selenium automation framework has been delivered for t
 | 2 | Page Object Model (7 page objects) | ✅ Complete |
 | 3 | Fixtures (browser, auth, artifacts) | ✅ Complete |
 | 4 | Smoke tests (9) | ✅ Complete |
-| 5 | E2E tests (18) | ✅ Complete |
+| 5 | E2E tests (19) | ✅ Complete |
 | 6 | RBAC tests (13) | ✅ Complete |
 | 7 | Allure reporting + auto-attachments | ✅ Complete |
 | 8 | GitHub Actions CI (smoke + nightly) | ✅ Complete |
@@ -183,6 +183,8 @@ All tickets are permanently stuck at their initial status and can never be progr
 
 **Where to reproduce:**
 Log in as **Employee** or **Admin** → open any ticket. The status badge (e.g., "Open") is visible in the detail panel. There is no way to click it, edit it, or select a new status. The same is true for all other roles.
+
+---
 
 ### BUG-006 — Employee Cannot Send Messages in Either Client or Internal Tab
 **Severity**: Medium
