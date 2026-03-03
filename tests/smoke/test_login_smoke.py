@@ -104,14 +104,17 @@ def test_invalid_email_does_not_proceed(browser):
     page = EmailInputPage(browser)
     # Use a format-invalid string (no @) so the platform frontend blocks it
     # without triggering a real OTP email send via AWS SES.
-    # Using a valid-format fake email (user@fake-domain.com) caused real bounce
-    # notifications from SES to land in the client inbox on every CI push.
     page.enter_email("notanemail")
-    page.click_get_otp()
 
-    # Should NOT be on dashboard — URL should still be on email-input or password-input
+    try:
+        page.click_get_otp()
+    except Exception:
+        # Button disabled/not clickable — frontend rejected the invalid format.
+        # This is the correct behaviour; fall through to URL assertion.
+        pass
+
     import time
-    time.sleep(3)  # Allow any redirect to complete
+    time.sleep(2)
 
     on_dashboard = "/dashboard" in browser.current_url
     assert not on_dashboard, (

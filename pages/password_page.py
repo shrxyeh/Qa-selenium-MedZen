@@ -22,14 +22,20 @@ logger = logging.getLogger(__name__)
 
 
 class PasswordPage(BasePage):
-    # ── Locators (confirmed) ──────────────────────────────────────────────────
-    PASSWORD_INPUT = (By.CSS_SELECTOR, "input[type='password']")
+    # ── Locators ──────────────────────────────────────────────────────────────
+    PASSWORD_INPUT    = (By.CSS_SELECTOR, "input[placeholder='Create password']")
+    CONFIRM_PASSWORD_INPUT = (By.CSS_SELECTOR, "input[placeholder='Confirm password']")
 
-    # Primary: exact 'Login' text (confirmed on /password-input for non-admin roles)
-    LOGIN_BUTTON = (By.XPATH, "//button[normalize-space()='Login']")
+    # Fallback for old single-field layout
+    PASSWORD_INPUT_FALLBACK = (By.CSS_SELECTOR, "input[type='password']")
 
-    # Fallback: any submit button that isn't 'Back' or 'Forgot password?'
-    # Handles /admin-password and any other URL variations
+    # Button — new UI uses "Create Password & Continue"; old used "Login"
+    LOGIN_BUTTON = (By.XPATH,
+        "//button[normalize-space()='Create Password & Continue' "
+        "or normalize-space()='Login']"
+    )
+
+    # Last-resort fallback: any submit button that isn't Back / Forgot password
     LOGIN_BUTTON_FALLBACK = (
         By.XPATH,
         "//button[@type='submit'"
@@ -44,11 +50,6 @@ class PasswordPage(BasePage):
     # ── Actions ───────────────────────────────────────────────────────────────
 
     def wait_for_password_page(self) -> "PasswordPage":
-        """
-        Wait until the password input field is visible.
-        URL check is attempted first as a fast path; falls back to element visibility.
-        This handles both /password-input (standard) and any other URL admin may use.
-        """
         try:
             self.wait_for_url_contains("/password-input", timeout=10)
         except Exception:
@@ -56,17 +57,28 @@ class PasswordPage(BasePage):
                 "URL did not reach /password-input (possible admin/different flow). "
                 "Falling back to element visibility check."
             )
-        # Always wait for the password input to be visible regardless of URL
-        self.wait_for_visible(self.PASSWORD_INPUT, timeout=30)
+        # Wait for either the new or old password input
+        try:
+            self.wait_for_visible(self.PASSWORD_INPUT, timeout=30)
+        except Exception:
+            self.wait_for_visible(self.PASSWORD_INPUT_FALLBACK, timeout=10)
         return self
 
     def is_loaded(self) -> bool:
-        return self.is_visible(self.PASSWORD_INPUT)
+        return (self.is_visible(self.PASSWORD_INPUT) or
+                self.is_visible(self.PASSWORD_INPUT_FALLBACK))
 
     def enter_password(self, password: str) -> "PasswordPage":
         logger.info("Entering password")
-        self.wait_for_visible(self.PASSWORD_INPUT)
-        self.type_text(self.PASSWORD_INPUT, password)
+        # Fill primary field
+        if self.is_visible(self.PASSWORD_INPUT, timeout=5):
+            self.type_text(self.PASSWORD_INPUT, password)
+        else:
+            self.type_text(self.PASSWORD_INPUT_FALLBACK, password)
+        # Fill confirm field if present (new UI has two password fields)
+        if self.is_visible(self.CONFIRM_PASSWORD_INPUT, timeout=3):
+            logger.info("Confirm password field found — filling it")
+            self.type_text(self.CONFIRM_PASSWORD_INPUT, password)
         return self
 
     def click_login(self) -> "PasswordPage":
@@ -74,7 +86,7 @@ class PasswordPage(BasePage):
         if self.is_visible(self.LOGIN_BUTTON, timeout=5):
             self.click(self.LOGIN_BUTTON)
         else:
-            logger.info("'Login' text not found — using fallback submit button selector")
+            logger.info("Primary button not found — using fallback submit selector")
             self.click(self.LOGIN_BUTTON_FALLBACK)
         return self
 
