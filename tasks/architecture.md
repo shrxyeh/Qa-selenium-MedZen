@@ -58,9 +58,9 @@ The POM separation makes tests resilient — when a locator changes, only the pa
 ### Markers
 | Marker | Purpose | Run frequency |
 |--------|---------|---------------|
-| `smoke` | Login sanity + page load | Every push/PR |
-| `e2e` | Full ticket lifecycle | Nightly |
-| `rbac` | Role permission matrix | Nightly |
+| `smoke` | Login sanity + page load | On demand |
+| `e2e` | Full ticket lifecycle | On demand |
+| `rbac` | Role permission matrix | On demand |
 
 ### Test isolation
 - Each test performs its own login (function-scoped browser fixture)
@@ -108,5 +108,5 @@ Load order: `.env` → `settings.yaml` → env var overrides.
 
 | Workflow | Trigger | Tests | Mode |
 |----------|---------|-------|------|
-| `smoke.yml` | push / PR to main | `smoke` | headless |
-| `nightly.yml` | schedule 02:00 UTC | `e2e` + `rbac` | headless |
+| `smoke.yml` | Manual (`workflow_dispatch`) | `smoke` | headless |
+| `nightly.yml` | Manual (`workflow_dispatch`) | `e2e` + `rbac` | headless |

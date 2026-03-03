@@ -98,8 +98,8 @@ On test failure, the following are auto-attached:
 
 | Workflow | Trigger | Tests |
 |----------|---------|-------|
-| `.github/workflows/smoke.yml` | Push / PR to main | smoke (headless) |
-| `.github/workflows/nightly.yml` | 02:00 UTC daily | e2e + rbac (headless) |
+| `.github/workflows/smoke.yml` | Manual (`workflow_dispatch`) | smoke (headless) |
+| `.github/workflows/nightly.yml` | Manual (`workflow_dispatch`) | e2e + rbac (headless) |
 
 ### Required GitHub Secrets
 ```

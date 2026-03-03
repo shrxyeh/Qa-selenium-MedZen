@@ -17,7 +17,6 @@ logger = logging.getLogger(__name__)
 
 class EmailInputPage(BasePage):
     # ── Locators ──────────────────────────────────────────────────────────────
-    # NOTE: Confirm these after running: python utils/locator_discovery.py
     EMAIL_INPUT = (By.CSS_SELECTOR, "input[placeholder='Enter your email address']")
     GET_OTP_BUTTON = (By.XPATH, "//button[normalize-space()='Get OTP']")
 
@@ -49,10 +48,7 @@ class EmailInputPage(BasePage):
         return self
 
     def get_error_message(self) -> str:
-        """
-        Return any inline error/validation message.
-        Selector TBD — update after locator_discovery.py run.
-        """
+        """Return any inline error/validation message."""
         error_locator = (By.CSS_SELECTOR, "[class*='error'], [class*='Error']")
         if self.is_visible(error_locator, timeout=3):
             return self.get_text(error_locator)

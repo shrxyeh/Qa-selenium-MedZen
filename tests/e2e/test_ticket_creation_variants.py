@@ -191,13 +191,6 @@ def test_create_ticket_with_multiple_work_points(login_as, browser):
 @allure.story("Admin Creates Ticket")
 @allure.severity(allure.severity_level.NORMAL)
 @pytest.mark.e2e
-@pytest.mark.xfail(
-    reason=(
-        "Admin wizard Step 2 structure unconfirmed — ADD_POINT_BUTTON or SUBMIT_BUTTON "
-        "locators may differ from client wizard. Needs DOM discovery as admin."
-    ),
-    strict=False,
-)
 def test_admin_creates_ticket(login_as, browser):
     """Admin can create a new ticket via the same 3-step wizard."""
     ticket_name = unique_project_name("Variant_AdminCreate")

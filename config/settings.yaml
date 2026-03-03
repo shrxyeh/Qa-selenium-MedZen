@@ -1,5 +1,5 @@
 app:
-  base_url: "https://dev.medzeninnovations.in"
+  base_url: "https://tickets.medzeninnovations.in"
   email_input_path: "/email-input"
 
 browser:

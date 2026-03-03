@@ -1,15 +1,11 @@
 """
-PasswordPage — step 2 of the two-step login flow.
+PasswordPage — /password-input
 
-URL: /password-input  (confirmed via locator_discovery.py)
+Step 2 of the two-step login flow. After EmailInputPage submits an email,
+the app navigates here for password entry.
 
-After entering an email on EmailInputPage and clicking 'Get OTP',
-the app navigates to /password-input where the user enters their password.
-
-Confirmed locators (locator_discovery.py run 2026-02-22):
-  - Password input: input[type='password'] placeholder='Enter password'
-  - Login button:   button text='Login' (type=submit)
-  - Back button:    button text='Back'  (type=submit) — do NOT click this
+Locators handle both the current UI ('Create Password & Continue') and the
+legacy 'Login' button text so the same page object works across both flows.
 """
 
 import logging

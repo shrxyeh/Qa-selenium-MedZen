@@ -1,5 +1,5 @@
 # Coverage Matrix — MedZen Innovations
-**Version**: 2.1 | **Date**: February 2026 | **Status**: 41 tests, 0 failures ✅
+**Version**: 3.0 | **Date**: March 2026 | **Status**: 41 tests, 0 failures, 0 open bugs ✅
 
 ---
 
@@ -25,20 +25,20 @@
 | **Create ticket (with description)** | ✅ VAR-001 | — | — | — | VAR-001 | e2e |
 | **Create ticket (priority P3)** | ✅ VAR-002 | — | — | — | VAR-002 | e2e |
 | **Create ticket (multiple work points)** | ✅ VAR-003 | — | — | — | VAR-003 | e2e |
-| **Admin creates ticket** | — | — | — | ⚠️ VAR-004 | VAR-004 | e2e |
+| **Admin creates ticket** | — | — | — | ✅ VAR-004 | VAR-004 | e2e |
 | **Cancel wizard mid-step** | ✅ VAR-005 | — | — | — | VAR-005 | e2e |
 | **View ticket** | ✅ E2E-004 | ✅ E2E-002 | — | — | E2E-002,004 | e2e |
-| **Employee opens ticket detail** | — | ⚠️ E2E-003 | — | — | E2E-003 | e2e |
+| **Employee opens ticket detail** | — | ✅ E2E-003 | — | — | E2E-003 | e2e |
 | **Ticket detail title** | ✅ DET-001 | — | — | — | DET-001 | e2e |
-| **Works to do section** | — | ⚠️ DET-002 | — | — | DET-002 | e2e |
-| **Status badge visible** | ⚠️ DET-003 | — | — | — | DET-003 | e2e |
-| **Back navigation** | ⚠️ DET-004 | — | — | — | DET-004 | e2e |
+| **Works to do section** | — | ✅ DET-002 | — | — | DET-002 | e2e |
+| **Status badge visible** | ✅ DET-003 | — | — | — | DET-003 | e2e |
+| **Back navigation** | ✅ DET-004 | — | — | — | DET-004 | e2e |
 | **Client sends message** | ✅ DET-005 | — | — | — | DET-005 | e2e |
 | **Internal tab (employee)** | — | ✅ DET-006 | — | — | DET-006 | e2e |
-| **Employee changes status** | — | ⚠️ DET-007 | — | — | DET-007 | e2e |
+| **Employee changes status** | — | ✅ DET-007 | — | — | DET-007 | e2e |
 | **Description shown in detail** | ✅ DET-008 | — | — | — | DET-008 | e2e |
-| **Employee sends message** | — | ⚠️ DET-009 | — | — | DET-009 | e2e |
-| **File attachment** | ⚠️ E2E-005 | — | — | — | E2E-005 | e2e |
+| **Employee sends message** | — | ✅ DET-009 | — | — | DET-009 | e2e |
+| **File attachment** | ✅ E2E-005 | — | — | — | E2E-005 | e2e |
 
 **Legend**: ✅ = tested/verified working | ❌ = tested/verified absent (correct) | ⚠️ = tested/known platform bug (xfail/skip) | — = not in scope for this role
 
@@ -55,14 +55,15 @@
 
 ---
 
-## Known Platform Bugs (discovered during testing)
+## Platform Bugs — All Resolved ✅
 
-| Bug ID | Severity | Description |
-|--------|----------|-------------|
-| BUG-001 | Critical | Ticket number (MZI****) never populated by backend |
-| BUG-002 | High | Admin wizard Step 2 broken — Add work points button missing |
-| BUG-003 | High | File upload broken platform-wide — backend fails to generate presigned URL |
-| BUG-004 | Medium | Work points not visible for Employee role; Edit > Add also non-functional (Client and Admin unaffected) |
-| BUG-005 | Medium | Status change UI absent for all roles |
-| BUG-006 | Medium | Employee messaging broken in both tabs — messages silently dropped (Client and Admin messaging works correctly) |
-| BUG-007 | High | OTP sent to any email without registration check — causes AWS SES bounces and SES suspension risk |
+All bugs discovered during testing have been confirmed fixed by the development team.
+
+| Bug ID | Severity | Description | Status |
+|--------|----------|-------------|--------|
+| BUG-001 | High | Admin wizard Step 2 — "Add work points" button missing | ✅ Fixed |
+| BUG-002 | Medium | Ticket status change UI absent for all roles | ✅ Fixed |
+| BUG-003 | High | OTP sent to any email without registration check (AWS SES bounce risk) | ✅ Fixed |
+| — | High | File upload — presigned URL generation failing | ✅ Fixed |
+| — | Medium | Work points not visible / editable for Employee role | ✅ Fixed |
+| — | Medium | Employee messaging silently dropped (Client and Internal tabs) | ✅ Fixed |

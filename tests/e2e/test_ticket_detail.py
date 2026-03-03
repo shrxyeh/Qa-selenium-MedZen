@@ -5,7 +5,7 @@ E2E Tests — Ticket Detail View
 
 Setup: test_001 creates one shared ticket (_DETAIL_TICKET_NAME) used by tests 002–007.
        test_008 creates its own ticket to verify description is displayed.
-       test_009 reuses the shared ticket to verify employee send message (xfail — BUG-006).
+       test_009 reuses the shared ticket to verify employee send message.
 
 NOTE: Tests 002–009 depend on the ticket created by test_001.
       Run the full module together for correct ordering.
@@ -322,20 +322,8 @@ def test_detail_description_shown_if_provided(login_as, browser):
 @allure.story("Employee Sends Message")
 @allure.severity(allure.severity_level.NORMAL)
 @pytest.mark.e2e
-@pytest.mark.xfail(
-    reason="BUG-006: Employee messaging broken in both Client and Internal tabs — "
-           "messages are silently dropped and never displayed. Admin messaging works.",
-    strict=False,
-)
 def test_detail_employee_send_message(login_as, browser):
-    """Employee can send messages in both the Client tab and Internal tab.
-
-    Marked xfail: employee messages are silently dropped in both tabs.
-    - Client tab: message typed and submitted, chat remains empty.
-    - Internal tab: same behaviour.
-    Admin role is not affected — admin messaging works correctly.
-    This test will auto-promote to PASSED once BUG-006 is fixed.
-    """
+    """Employee can send messages in both the Client tab and Internal tab."""
     detail = _open_ticket(browser, "employee", _DETAIL_TICKET_NAME, "All")
 
     if not detail.is_visible(detail.MESSAGE_INPUT, timeout=5):
@@ -359,5 +347,5 @@ def test_detail_employee_send_message(login_as, browser):
 
     assert client_tab_ok and internal_tab_ok, (
         f"Employee messaging broken. "
-        f"Client tab sent: {client_tab_ok}. Internal tab sent: {internal_tab_ok}. (BUG-006)"
+        f"Client tab sent: {client_tab_ok}. Internal tab sent: {internal_tab_ok}."
     )

@@ -2,23 +2,22 @@
 Smoke Tests — Login & Page Load
 
 6 tests verifying that all roles can log in and the landing page loads correctly.
-These tests run on every push/PR (fast, stable, critical path only).
 
 Markers: smoke
 """
 
 import os
+import time
 
 import allure
 import pytest
 from dotenv import load_dotenv
 
 from pages.email_input_page import EmailInputPage
-from pages.password_page import PasswordPage
 
 load_dotenv()
 
-BASE_URL = os.getenv("BASE_URL", "https://dev.medzeninnovations.in")
+BASE_URL = os.getenv("BASE_URL", "https://tickets.medzeninnovations.in")
 
 
 @allure.feature("Authentication")
@@ -42,7 +41,7 @@ def test_page_title(browser):
 @pytest.mark.smoke
 def test_client_login(login_as, browser):
     """Client can log in and lands on /dashboard."""
-    login_as("client")  # wait_for_dashboard() asserts /dashboard URL internally
+    login_as("client")
 
     assert "/dashboard" in browser.current_url, (
         f"Client did not land on /dashboard after login. URL: {browser.current_url}"
@@ -93,30 +92,23 @@ def test_admin_login(login_as, browser):
 @allure.severity(allure.severity_level.NORMAL)
 @pytest.mark.smoke
 def test_invalid_email_does_not_proceed(browser):
-    """
-    Entering an unknown/random email and clicking Get OTP should either:
-    - Show an error message, OR
-    - Stay on the same page (not navigate to dashboard)
+    """Submitting a format-invalid email keeps the user off /dashboard.
 
-    We verify the user does NOT end up on the dashboard.
+    Uses a string without '@' so the frontend rejects it without sending
+    an OTP request to the backend.
     """
     browser.get(f"{BASE_URL}/email-input")
     page = EmailInputPage(browser)
-    # Use a format-invalid string (no @) so the platform frontend blocks it
-    # without triggering a real OTP email send via AWS SES.
     page.enter_email("notanemail")
 
     try:
         page.click_get_otp()
     except Exception:
-        # Button disabled/not clickable — frontend rejected the invalid format.
-        # This is the correct behaviour; fall through to URL assertion.
-        pass
+        pass  # Button was disabled — frontend correctly blocked the invalid input
 
-    import time
     time.sleep(2)
 
-    on_dashboard = "/dashboard" in browser.current_url
-    assert not on_dashboard, (
-        f"User with invalid email landed on dashboard — this should not happen. URL: {browser.current_url}"
+    assert "/dashboard" not in browser.current_url, (
+        f"User with invalid email landed on dashboard — this should not happen. "
+        f"URL: {browser.current_url}"
     )

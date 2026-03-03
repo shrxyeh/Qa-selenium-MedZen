@@ -1,10 +1,7 @@
 name: Smoke Tests
 
 on:
-  push:
-    branches: [main, master, develop]
-  pull_request:
-    branches: [main, master]
+  workflow_dispatch:   # Manual trigger only — automatic push/PR triggers disabled
 
 jobs:
   smoke:

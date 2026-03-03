@@ -1,10 +1,9 @@
 """
 TicketListPage — the ticket queue/list view.
 
-Available to all roles; content varies by role.
-Employee has 'Assigned Tickets' tab; client has 'All tickets' only; etc.
-
-All locators confirmed from live DOM (2026-02-23).
+Available to all roles; visible content varies by role.
+Client sees 'All tickets' only. Employee gets an extra 'Assigned Tickets' tab.
+Admin shows a three-dot delete menu on each card.
 """
 
 import logging
@@ -23,8 +22,7 @@ logger = logging.getLogger(__name__)
 class TicketListPage(BasePage):
     # ── Locators ──────────────────────────────────────────────────────────────
 
-    # Filter tabs — plain <button> elements (class: 'px-4 py-1.5 rounded-full ...').
-    # No role='tab', no class 'tab'. Confirmed from live DOM inspection.
+    # Filter tabs — plain <button> elements (no role='tab', no 'tab' class).
     TAB_BY_TEXT = (
         By.XPATH,
         "//button[normalize-space()='All' or normalize-space()='On going'"
@@ -32,16 +30,13 @@ class TicketListPage(BasePage):
         " or normalize-space()='All tickets']",
     )
 
-    # Ticket cards — confirmed from live DOM (2026-02-23).
-    # Each card is a div with classes 'rounded-2xl' and 'space-y-2.5'.
-    # No 'ticket' or 'card' class present.
+    # Ticket cards — each card has classes 'rounded-2xl' and 'space-y-2'.
     TICKET_CARD = (
         By.XPATH,
         "//*[contains(@class,'rounded-2xl') and contains(@class,'space-y-2')]",
     )
 
-    # Ticket title — confirmed from live DOM (2026-02-23).
-    # h3 with class 'line-clamp-1' inside each card.
+    # Ticket title — h3 with class 'line-clamp' inside each card.
     TICKET_TITLE_H3 = (By.XPATH, "//h3[contains(@class,'line-clamp')]")
 
     # Empty state
@@ -53,9 +48,7 @@ class TicketListPage(BasePage):
     # Export button
     EXPORT_BUTTON = (By.XPATH, "//button[normalize-space()='Export']")
 
-    # Three-dot menu trigger on ticket cards.
-    # Confirmed class from live DOM: "p-1 rounded-full hover:bg-gray-200 transition-colors relative z-20"
-    # Admin-only feature: only admin dashboard renders this button on cards.
+    # Three-dot menu trigger — admin-only, only rendered on the admin dashboard.
     THREE_DOT_BUTTON = (
         By.XPATH,
         "//button[contains(@class,'p-1') and contains(@class,'rounded-full')"
@@ -116,12 +109,7 @@ class TicketListPage(BasePage):
             return []
 
     def get_ticket_titles(self) -> List[str]:
-        """Return list of all visible ticket title strings.
-
-        Confirmed structure (2026-02-23):
-          <h3 class='text-base font-semibold ... line-clamp-1'> ticket name </h3>
-        Querying h3[line-clamp] directly is more reliable than searching within cards.
-        """
+        """Return list of all visible ticket title strings."""
         try:
             self.wait_for_presence(self.TICKET_TITLE_H3, timeout=10)
             all_h3 = self.driver.find_elements(*self.TICKET_TITLE_H3)
@@ -130,19 +118,12 @@ class TicketListPage(BasePage):
             return []
 
     def wait_for_ticket_in_list(self, title: str, timeout: int = 30) -> bool:
-        """Wait until a ticket with the given title appears visible in the list.
-
-        Uses get_all_visible_titles() polling loop — more reliable than XPath
-        contains(.) because it matches against Selenium's rendered innerText,
-        which avoids false-negatives caused by React DOM duplicates or
-        whitespace differences in XPath string-value evaluation.
-        """
+        """Poll the visible ticket titles until one contains the given title string."""
         deadline = time.time() + timeout
         while time.time() < deadline:
             if any(title in t for t in self.get_ticket_titles()):
                 return True
             time.sleep(0.5)
-        # Final check after deadline
         return any(title in t for t in self.get_ticket_titles())
 
     def find_ticket_by_title(self, title: str) -> Optional[object]:
@@ -153,14 +134,8 @@ class TicketListPage(BasePage):
         return None
 
     def click_ticket_by_title(self, title: str) -> "TicketListPage":
-        """Click on a ticket card to open its detail panel.
-
-        Clicks the card container div (which has cursor-pointer), not just
-        the h3 title (h3 alone is not considered 'clickable' by EC).
-        If the ticket is not visible on the current tab, switches to 'All' first.
-        """
+        """Click on a ticket card to open its detail panel."""
         logger.info("Clicking ticket: %s", title)
-        # Target the clickable card div that contains the h3 title
         locator = (
             By.XPATH,
             f"//*[contains(@class,'rounded-2xl') and contains(@class,'cursor-p')]"
@@ -185,13 +160,10 @@ class TicketListPage(BasePage):
         return self.is_visible(self.THREE_DOT_BUTTON, timeout=3)
 
     def open_three_dot_menu_on_card(self, title: str) -> "TicketListPage":
-        """Click the three-dot (⋮) button on the card that contains the given title.
+        """Click the three-dot (⋮) button on the card matching the given title.
 
-        The button uses Tailwind hover:bg-gray-200 — it is always in the DOM but
-        may only become truly interactive after a hover event. In headless CI,
-        wait_for_clickable() reliably times out. Strategy:
-          1. Hover over the card via ActionChains to trigger hover state.
-          2. Use JS click to bypass pointer-events/opacity restrictions.
+        Hovers the card first to make the button interactive, then uses a JS click
+        to bypass pointer-events restrictions that block headless clicks.
         """
         logger.info("Opening three-dot menu on card: %s", title)
         card_locator = (
@@ -203,18 +175,15 @@ class TicketListPage(BasePage):
             f"//*[contains(@class,'rounded-2xl')][.//h3[contains(.,'{title}')]]"
             f"//button[contains(@class,'p-1') and contains(@class,'rounded-full')]",
         )
-        # Hover over the card to trigger any hover-dependent visibility
         self.wait_for_presence(card_locator, timeout=10)
         cards = self.driver.find_elements(*card_locator)
         if cards:
             ActionChains(self.driver).move_to_element(cards[0]).perform()
 
-        # JS click bypasses pointer-events:none / opacity restrictions on hover-only buttons
         self.wait_for_presence(button_locator, timeout=5)
         for btn in self.driver.find_elements(*button_locator):
             self.driver.execute_script("arguments[0].scrollIntoView(true);", btn)
             self.driver.execute_script("arguments[0].click();", btn)
-            logger.debug("Three-dot menu opened via JS click")
             return self
 
         raise TimeoutException(
@@ -258,7 +227,6 @@ class TicketListPage(BasePage):
         self.wait_for_visible(self.MENU_DELETE, timeout=5)
         self.click(self.MENU_DELETE)
         self.confirm_delete()
-        # Wait for the card to actually disappear before returning
         title_locator = (By.XPATH, f"//h3[contains(@class,'line-clamp') and contains(.,'{title}')]")
         self.wait_for_gone(title_locator, timeout=10)
         logger.info("Ticket deleted and confirmed gone: %s", title)

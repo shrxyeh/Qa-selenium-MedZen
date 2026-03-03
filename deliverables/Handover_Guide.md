@@ -1,5 +1,5 @@
 # Handover Guide — MedZen Selenium Automation
-**Last updated**: February 2026
+**Last updated**: March 2026
 **Maintained by**: Shreyash Naik
 
 ---
@@ -63,9 +63,13 @@ pytest -m e2e -v --alluredir=reports/allure-results
 pytest -m rbac -v --alluredir=reports/allure-results
 ```
 
-### All tests
+### All tests (run per-file to avoid OTP rate limiting)
 ```bash
-pytest --alluredir=reports/allure-results
+pytest tests/smoke/ -v --alluredir=reports/allure-results
+pytest tests/rbac/ -v --alluredir=reports/allure-results
+pytest tests/e2e/test_ticket_creation_variants.py -v --alluredir=reports/allure-results
+pytest tests/e2e/test_ticket_detail.py -v --alluredir=reports/allure-results
+pytest tests/e2e/test_ticket_lifecycle.py -v --alluredir=reports/allure-results
 ```
 
 ### Parallel execution (4 workers)
@@ -179,8 +183,8 @@ ADMIN_EMAIL, ADMIN_PASSWORD
 ### Workflows:
 | File | Trigger | Tests |
 |------|---------|-------|
-| `.github/workflows/smoke.yml` | Push/PR to main | smoke |
-| `.github/workflows/nightly.yml` | 02:00 UTC daily | e2e + rbac |
+| `.github/workflows/smoke.yml` | Manual (`workflow_dispatch`) | smoke |
+| `.github/workflows/nightly.yml` | Manual (`workflow_dispatch`) | e2e + rbac |
 
 ---
 

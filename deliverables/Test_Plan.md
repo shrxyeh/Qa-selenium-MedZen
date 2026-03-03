@@ -31,7 +31,7 @@
 1. Verify all four roles (Client, Employee, Freelancer, Admin) can log in successfully
 2. Confirm RBAC boundaries are enforced in the UI
 3. Validate the full ticket lifecycle end-to-end
-4. Provide automated regression coverage for every push to `main`
+4. Provide automated regression coverage that can be triggered on demand via CI
 5. Deliver an Allure report suite demonstrating correctness and test health
 
 ---
@@ -42,9 +42,9 @@
 
 | Level | Marker | Scope | Frequency |
 |-------|--------|-------|-----------|
-| **Smoke** | `smoke` | Login, page load, basic navigation | Every push/PR |
-| **End-to-End** | `e2e` | Full ticket lifecycle across roles | Nightly |
-| **RBAC** | `rbac` | Permission matrix — UI element presence/absence | Nightly |
+| **Smoke** | `smoke` | Login, page load, basic navigation | On demand |
+| **End-to-End** | `e2e` | Full ticket lifecycle across roles | On demand |
+| **RBAC** | `rbac` | Permission matrix — UI element presence/absence | On demand |
 
 ### 3.2 Test Design Approach
 - **Page Object Model (POM)**: actions and reads in page objects; assertions in test files
@@ -98,7 +98,7 @@
 | DET-006 | test_detail_internal_tab_accessible_by_employee | Employee can access Internal tab |
 | DET-007 | test_employee_can_change_ticket_status | Employee can change ticket status |
 | DET-008 | test_detail_description_shown_if_provided | Description text appears in detail panel |
-| DET-009 | test_detail_employee_send_message | Employee message sends and appears in chat (xfail — BUG-006) |
+| DET-009 | test_detail_employee_send_message | Employee message sends and appears in chat |
 
 ### End-to-End — Creation Variants (5 tests)
 | Test ID | Test Name | Assertion |

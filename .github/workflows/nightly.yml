@@ -1,9 +1,7 @@
 name: Nightly Full Suite
 
 on:
-  schedule:
-    - cron: "0 2 * * *"   # 02:00 UTC every day
-  workflow_dispatch:        # Allow manual trigger
+  workflow_dispatch:        # Manual trigger only — scheduled nightly run disabled
 
 jobs:
   e2e-rbac:

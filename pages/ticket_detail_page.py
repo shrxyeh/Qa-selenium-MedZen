@@ -28,8 +28,7 @@ class TicketDetailPage(BasePage):
         " or contains(@aria-label,'close') or contains(@aria-label,'Close')]",
     )
 
-    # Panel title: <h1 class='text-lg font-bold text-gray-900 truncate'>
-    # The 'truncate' class distinguishes it from the header h1 ('text-xl font-semibold').
+    # Panel title — 'truncate' class distinguishes it from the page header h1.
     TICKET_TITLE = (By.CSS_SELECTOR, "h1[class*='truncate']")
     TICKET_TITLE_FALLBACK = (By.XPATH, "//h1[contains(@class,'font-bold') and contains(@class,'text-lg')]")
 
@@ -48,13 +47,12 @@ class TicketDetailPage(BasePage):
     WORKS_TO_DO_SECTION = (By.XPATH, "//*[contains(.,'Works to do')]")
     EDIT_BUTTON = (By.XPATH, "//button[contains(normalize-space(),'Edit')]")
 
-    # Message tabs — pill-shaped <button> elements (no role='tab', no 'tab' class)
+    # Message tabs — pill-shaped buttons, visible to employee and admin only.
     CLIENT_TAB = (By.XPATH, "//button[normalize-space()='Client']")
     INTERNAL_TAB = (By.XPATH, "//button[normalize-space()='Internal']")
 
     MESSAGES = (By.CSS_SELECTOR, "[class*='message'], [class*='chat']")
 
-    # <input placeholder='Message...' type='text'>
     MESSAGE_INPUT = (By.CSS_SELECTOR, "input[placeholder='Message...']")
 
     SEND_BUTTON = (
@@ -86,30 +84,20 @@ class TicketDetailPage(BasePage):
         return self
 
     def send_message(self, text: str) -> "TicketDetailPage":
-        """Type a message and submit it.
-
-        Presses Enter after typing (primary pattern for chat-style inputs).
-        Falls back to clicking the Send button if Enter doesn't work.
-        """
+        """Type a message and submit it (Enter key, with Send button as fallback)."""
         from selenium.webdriver.common.keys import Keys
         logger.info("Sending message: %s", text[:40])
         self.type_text(self.MESSAGE_INPUT, text)
-        # Press Enter — most common submit mechanism for chat-style inputs
         for el in self.driver.find_elements(*self.MESSAGE_INPUT):
             if el.is_displayed():
                 el.send_keys(Keys.RETURN)
                 return self
-        # Fallback: click explicit Send button
         if self.is_visible(self.SEND_BUTTON, timeout=3):
             self.click(self.SEND_BUTTON)
         return self
 
     def change_status(self, new_status: str) -> bool:
-        """Attempt to change ticket status. Returns True on success, False if UI not found.
-
-        Requires employee/admin role. The STATUS_CHANGE_TRIGGER locator is tentative
-        until the employee detail DOM is confirmed via debug_ticket_detail.py as employee.
-        """
+        """Attempt to change ticket status. Returns True on success, False if UI not found."""
         if not self.is_visible(self.STATUS_CHANGE_TRIGGER, timeout=5):
             return False
         self.click(self.STATUS_CHANGE_TRIGGER)

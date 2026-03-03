@@ -48,7 +48,7 @@ def _do_login(driver, email: str, password: str) -> None:
     from pages.password_page import PasswordPage
     from pages.dashboard_page import DashboardPage
 
-    base_url = os.getenv("BASE_URL", "https://dev.medzeninnovations.in")
+    base_url = os.getenv("BASE_URL", "https://tickets.medzeninnovations.in")
     timeout = int(os.getenv("EXPLICIT_WAIT", "15"))
 
     # Step 1 — Email input
@@ -57,7 +57,7 @@ def _do_login(driver, email: str, password: str) -> None:
     email_page.enter_email(email)
     email_page.click_get_otp()
 
-    # Step 2 — Password (/password-input URL confirmed via locator_discovery.py)
+    # Step 2 — Password page
     pwd_page = PasswordPage(driver, timeout=timeout)
     pwd_page.wait_for_password_page()   # wait for /password-input URL + input visible
     pwd_page.enter_password(password)

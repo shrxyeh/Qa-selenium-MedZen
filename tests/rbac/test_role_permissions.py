@@ -21,10 +21,13 @@ RBAC Matrix (confirmed from screenshots + live DOM):
 └────────────┴──────────────┴──────────┴────────────┴─────────────────────────┘
 """
 
+import time
+
 import allure
 import pytest
 
 from pages.dashboard_page import DashboardPage
+from pages.ticket_detail_page import TicketDetailPage
 from pages.ticket_list_page import TicketListPage
 from pages.ticket_create_page import TicketCreatePage
 from utils.data_gen import unique_project_name, random_description
@@ -273,7 +276,6 @@ def test_freelancer_can_view_ticket_list(login_as, browser):
     """Freelancer lands on the dashboard and the tab bar is visible."""
     login_as("freelancer")
 
-    from pages.dashboard_page import DashboardPage
     dashboard = DashboardPage(browser)
     tabs = dashboard.get_visible_tabs()
 
@@ -288,7 +290,6 @@ def test_freelancer_can_view_ticket_list(login_as, browser):
 @pytest.mark.rbac
 def test_freelancer_can_open_ticket_detail(login_as, browser):
     """Freelancer can open a ticket card and see the detail panel title."""
-    import time
     login_as("freelancer")
     ticket_list = TicketListPage(browser)
     ticket_list.click_tab("All")
@@ -300,7 +301,6 @@ def test_freelancer_can_open_ticket_detail(login_as, browser):
     ticket_list.click_ticket_by_title(titles[0])
     time.sleep(2)
 
-    from pages.ticket_detail_page import TicketDetailPage
     detail = TicketDetailPage(browser)
     title = detail.get_ticket_title()
     assert title, (
@@ -314,10 +314,8 @@ def test_freelancer_can_open_ticket_detail(login_as, browser):
 @pytest.mark.rbac
 def test_search_input_accessible_for_client(login_as, browser):
     """Client can interact with the search input and results remain visible."""
-    import time
     login_as("client")
 
-    from pages.dashboard_page import DashboardPage
     dashboard = DashboardPage(browser)
 
     if not dashboard.is_any_visible(dashboard.SEARCH_INPUT, timeout=5):
